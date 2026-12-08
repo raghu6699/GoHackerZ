@@ -7,7 +7,7 @@ On Sunday 13 December 2026, RepoRally is hosting Bolo and Build, a one-day hacka
 
 Teams will use Wispr Flow to dictate their prompts to a coding agent, ship a working app for one of five problems, and then publish their build log on RepoRally so the next builder can learn from it. "Bolo" means "speak" in Hindi.
 
-The event runs from 10:00 to 18:00 IST, in person in Hyderabad and online for everyone else. Registration is free.
+The event runs from 10:00 to 18:00 IST, in person at G. Pullaiah College of Engineering and Technology, Kurnool, for 100 shortlisted students, and online for everyone else. Registration is free.
 
 ## The idea
 

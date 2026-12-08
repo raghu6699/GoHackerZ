@@ -5,7 +5,7 @@ import { BOLO_SLUG } from "@/lib/curated-events";
 export const SITE_NAME = "RepoRally";
 export const SITE_TAGLINE = "The publishing platform and hackathon home for builders and techies";
 export const SITE_DESCRIPTION =
-  "RepoRally is where developers publish honest engineering essays, build logs and post-mortems, and join community hackathons like Bolo & Build, a one-day voice-only hackathon in Hyderabad and online.";
+  "RepoRally is where developers publish honest engineering essays, build logs and post-mortems, and join community hackathons like Bolo & Build, a one-day voice-only hackathon in Kurnool and online.";
 
 /** Serialise JSON-LD safely for an inline script tag. */
 export function ldJson(data: unknown): string {
@@ -43,8 +43,8 @@ export function hackathonJsonLd(h: HackathonData) {
     location: [
       {
         "@type": "Place",
-        name: isBolo ? "Hyderabad, India" : "Venue to be announced",
-        address: { "@type": "PostalAddress", addressLocality: "Hyderabad", addressCountry: "IN" },
+        name: isBolo ? "G. Pullaiah College of Engineering and Technology, Kurnool" : "Venue to be announced",
+        address: { "@type": "PostalAddress", addressLocality: "Kurnool", addressRegion: "Andhra Pradesh", addressCountry: "IN" },
       },
       { "@type": "VirtualLocation", url },
     ],

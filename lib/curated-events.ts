@@ -11,6 +11,15 @@ import type { HackathonData } from "./hackathons";
 
 export const BOLO_SLUG = "bolo-and-build";
 
+/** In-person venue. Offline seats are limited to 100 shortlisted students; everyone else joins online. */
+export const BOLO_VENUE = {
+  name: "G. Pullaiah College of Engineering and Technology",
+  short: "GPCET",
+  city: "Kurnool",
+  region: "Andhra Pradesh",
+  seats: 100,
+} as const;
+
 // 13 Dec 2026 (Sunday), 10:00–18:00 IST (= 04:30–12:30 UTC)
 export const BOLO_AND_BUILD: HackathonData = {
   id: "gh-bolo-and-build",
@@ -23,7 +32,7 @@ export const BOLO_AND_BUILD: HackathonData = {
   startDate: "2026-12-13T04:30:00.000Z",
   endDate: "2026-12-13T12:30:00.000Z",
   submissionDeadline: "2026-12-13T12:30:00.000Z",
-  prizePool: "Awards, certificates and recognition",
+  prizePool: "CareConnect opportunity, AI plans and a cash prize for the best build log",
   participantCount: 0,
   teamCount: 0,
   tracks: [
@@ -105,7 +114,7 @@ export const BOLO_AND_BUILD: HackathonData = {
     },
     {
       q: "When and where is Bolo & Build?",
-      a: "Sunday 13 December 2026, 10:00 to 18:00 IST, in Hyderabad, India and online. You can join in person or from anywhere.",
+      a: "Sunday 13 December 2026, 10:00 to 18:00 IST, in person at G. Pullaiah College of Engineering and Technology (GPCET), Kurnool, Andhra Pradesh, and online from anywhere.",
     },
     {
       q: "What do I need to take part?",
@@ -133,7 +142,11 @@ export const BOLO_AND_BUILD: HackathonData = {
     },
     {
       q: "Is it free?",
-      a: "Yes, registration is free. Offline seats in Hyderabad are limited, so register early.",
+      a: "Yes, registration is free. Offline seats in Kurnool are limited to 100 shortlisted students. Everyone else joins online.",
+    },
+    {
+      q: "What can I win?",
+      a: "The overall winner gets an opportunity to receive an offer for a Founder's Office role at CareConnect, at CareConnect's discretion. Runners-up, Best UI and Best agentic flow win AI plans such as Claude Code, ChatGPT Go and Gemini. The build log with the most upvotes and engagement on RepoRally wins a cash prize.",
     },
     {
       q: "Is this an official Wispr Flow event?",

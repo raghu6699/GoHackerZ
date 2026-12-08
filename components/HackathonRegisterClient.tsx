@@ -18,6 +18,8 @@ interface HackathonRegisterClientProps {
   hackathon: HackathonData;
   slug: string;
   initialParticipant?: HackathonParticipant | null;
+  /** Partner key from a co-branded link (already validated on the server). */
+  source?: string;
 }
 
 export function HackathonRegisterClient({
@@ -25,6 +27,7 @@ export function HackathonRegisterClient({
   hackathon,
   slug,
   initialParticipant = null,
+  source,
 }: HackathonRegisterClientProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -237,6 +240,7 @@ export function HackathonRegisterClient({
           teamOption,
           teamName,
           teamInviteCode,
+          source,
         }),
       });
 

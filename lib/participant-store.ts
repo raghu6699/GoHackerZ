@@ -161,6 +161,9 @@ export async function ensureTablesExist(): Promise<void> {
         "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
       );
 
+      ALTER TABLE "HackathonParticipant" ADD COLUMN IF NOT EXISTS "source" TEXT;
+      CREATE INDEX IF NOT EXISTS "HackathonParticipant_hackathonId_source_idx" ON "HackathonParticipant"("hackathonId", "source");
+
       CREATE TABLE IF NOT EXISTS "HackathonSubmission" (
         "id" TEXT NOT NULL PRIMARY KEY,
         "hackathonId" TEXT NOT NULL,
@@ -458,6 +461,8 @@ export async function persistParticipantToDb(participant: HackathonParticipant):
         isCaptain: participant.isCaptain ?? false,
         teamId: resolvedTeamId,
         hackathonId,
+        // keep the first known source; a later sync without one never clears it
+        ...(participant.source ? { source: participant.source } : {}),
       },
       create: {
         id: participant.id || `part-${Date.now()}`,
@@ -473,6 +478,7 @@ export async function persistParticipantToDb(participant: HackathonParticipant):
         themeStyle: participant.themeStyle || "lime",
         isCaptain: participant.isCaptain ?? false,
         teamId: resolvedTeamId,
+        source: participant.source || null,
       },
     });
 

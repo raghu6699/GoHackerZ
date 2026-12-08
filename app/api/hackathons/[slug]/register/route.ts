@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { registerBuilder, getHackathonBySlug, getParticipantByEmail } from "@/lib/hackathons";
 import { sendEmail, builderPassportEmail } from "@/lib/mailer";
 import { getCurrentDbUser } from "@/lib/profile";
+import { getPartnerForHackathon } from "@/lib/partners";
 
 export async function POST(
   req: Request,
@@ -45,7 +46,10 @@ export async function POST(
       teamOption,
       teamName,
       teamInviteCode,
+      source,
     } = body;
+    // Only accept a partner tag that really co-hosts this hackathon.
+    const partner = getPartnerForHackathon(source, hackathon.slug);
 
     const builderName = name?.trim() || user.name || "Anonymous Builder";
     const cleanEmail = user.email.trim().toLowerCase();
@@ -63,6 +67,7 @@ export async function POST(
       teamOption: teamOption || "solo",
       teamName,
       teamInviteCode,
+      source: partner?.key,
     });
 
     // Send the official Builder Passport confirmation email

@@ -5,6 +5,7 @@ import { EventCountdown } from "./EventCountdown";
 import { StickyRegisterBar } from "./StickyRegisterBar";
 import { WinnersSection } from "./WinnersSection";
 import { MyPassportBanner } from "@/components/MyPassportBanner";
+import { BOLO_VENUE } from "@/lib/curated-events";
 const FLOW_URL = "https://wisprflow.ai/downloads";
 
 import { Download, ExternalLink, ArrowRight, Mic, Hammer, PenLine, Shield, Trophy, Clock, MapPin, Globe2 } from "lucide-react";
@@ -242,7 +243,7 @@ export function BoloBuildPage({
 
           <div className="mb-6 flex flex-wrap items-center justify-center gap-2 font-mono text-xs font-bold">
             <span className="rounded-full border border-[#C6FF3D]/40 bg-[#C6FF3D]/10 px-3 py-1 text-[#C6FF3D]">SUN 13 DEC 2026</span>
-            <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-white/80">HYDERABAD + ONLINE</span>
+            <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-white/80">KURNOOL + ONLINE</span>
             <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-white/80">10AM–6PM IST · VOICE-ONLY</span>
           </div>
 
@@ -253,7 +254,7 @@ export function BoloBuildPage({
             Build something useful for India without typing a line. Speak it into existence with Wispr Flow.
           </p>
           <p className="mx-auto mt-4 max-w-2xl text-sm sm:text-base text-white/60 leading-relaxed">
-            Bolo &amp; Build is a free, one-day voice-only hackathon on Sunday 13 December 2026 (10:00 to 18:00 IST) in Hyderabad and online. Builders dictate to a coding agent, ship an app for one of five India tracks, and publish their build log on RepoRally.
+            Bolo &amp; Build is a free, one-day voice-only hackathon on Sunday 13 December 2026 (10:00 to 18:00 IST) in Kurnool, Andhra Pradesh and online. Builders dictate to a coding agent, ship an app for one of five India tracks, and publish their build log on RepoRally.
           </p>
 
           <div className="mt-8 flex justify-center">
@@ -466,9 +467,9 @@ export function BoloBuildPage({
         {/* Podium: 2nd, 1st, 3rd */}
         <div className="grid items-end gap-4 sm:grid-cols-3">
           {[
-            { place: "2nd place", note: "Overall runner-up", medal: "linear-gradient(135deg,#F3F5FB,#AEB6CC)", pad: "sm:pt-10", order: "sm:order-1" },
-            { place: "1st place", note: "Overall winner", medal: "linear-gradient(135deg,#FFE27A,#E8A91A)", pad: "sm:pt-16", order: "sm:order-2" },
-            { place: "3rd place", note: "Overall third", medal: "linear-gradient(135deg,#F0B27A,#B86B2C)", pad: "sm:pt-6", order: "sm:order-3" },
+            { place: "2nd place", note: "Overall runner-up · AI plan", medal: "linear-gradient(135deg,#F3F5FB,#AEB6CC)", pad: "sm:pt-10", order: "sm:order-1" },
+            { place: "1st place", note: "Overall winner · CareConnect opportunity", medal: "linear-gradient(135deg,#FFE27A,#E8A91A)", pad: "sm:pt-16", order: "sm:order-2" },
+            { place: "3rd place", note: "Overall third · AI plan", medal: "linear-gradient(135deg,#F0B27A,#B86B2C)", pad: "sm:pt-6", order: "sm:order-3" },
           ].map((m) => (
             <div key={m.place} className={`${m.order} ${m.pad} relative rounded-3xl border border-white/10 bg-gradient-to-b from-white/[0.08] to-white/[0.02] px-6 pb-8 pt-8 text-center`}>
               <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full shadow-[0_8px_30px_-6px_rgba(0,0,0,0.6)]" style={{ background: m.medal }}>
@@ -494,8 +495,8 @@ export function BoloBuildPage({
           </p>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-3">
-          <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-5 md:col-span-1">
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
             <div className="mb-3 font-bold">Track winners</div>
             <div className="flex flex-wrap gap-1.5">
               {hackathon.tracks.map((t) => (
@@ -507,8 +508,9 @@ export function BoloBuildPage({
             <div className="mt-3 text-sm text-white/60">One winner per track, five in total.</div>
           </div>
           {[
-            { name: "Best UI", note: "Honorable mention for teams outside the winners" },
-            { name: "Best build log", note: "The write-up other builders most want to read" },
+            { name: "Best UI", note: "An AI plan: Claude Code, ChatGPT Go, Gemini or similar" },
+            { name: "Best agentic flow", note: "An AI plan for the smartest use of agents in the build" },
+            { name: "Best build log", note: "A cash prize for the build log on RepoRally with the most upvotes and engagement" },
           ].map((a) => (
             <div key={a.name} className="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-5">
               <Trophy className="mt-0.5 h-5 w-5 shrink-0 text-[#C6FF3D]" />
@@ -520,7 +522,7 @@ export function BoloBuildPage({
           ))}
         </div>
         <p className="text-sm text-white/50">
-          Wispr Flow is not providing prizes or credits for this event. Every finisher gets a RepoRally Builder Passport and certificate.
+          AI plans are given by the organisers. Anthropic, OpenAI, Google and Wispr Flow are not sponsors of this event. Every finisher gets a RepoRally Builder Passport and certificate.
         </p>
       </section>
 
@@ -547,7 +549,7 @@ export function BoloBuildPage({
         <div className="space-y-4">
           <SectionTitle kicker="Where" title="Join from anywhere" />
           <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-5 space-y-3 text-sm text-white/80">
-            <p className="flex gap-3"><MapPin className="h-4 w-4 shrink-0 mt-0.5 text-[#B9A7FF]" /> In person in Hyderabad. Venue announced soon.</p>
+            <p className="flex gap-3"><MapPin className="h-4 w-4 shrink-0 mt-0.5 text-[#B9A7FF]" /> In person at {BOLO_VENUE.name} ({BOLO_VENUE.short}), {BOLO_VENUE.city}, {BOLO_VENUE.region}. Offline seats are limited to {BOLO_VENUE.seats} shortlisted students.</p>
             <p className="flex gap-3"><Globe2 className="h-4 w-4 shrink-0 mt-0.5 text-[#B9A7FF]" /> Online: same hours, same rules, same prizes.</p>
             <p className="flex gap-3"><Clock className="h-4 w-4 shrink-0 mt-0.5 text-[#B9A7FF]" /> Times are IST, 10am to 6pm. Registration, building, judging and demos all happen inside that window.</p>
             <p className="flex gap-3"><Mic className="h-4 w-4 shrink-0 mt-0.5 text-[#B9A7FF]" /> Bring a headset with a microphone. Many people will be dictating at once.</p>

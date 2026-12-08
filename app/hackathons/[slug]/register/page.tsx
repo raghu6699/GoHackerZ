@@ -6,6 +6,23 @@ import { getHackathonBySlug, getParticipantByEmail, FLAGSHIP_HACKATHON } from "@
 import { HackathonRegisterClient } from "@/components/HackathonRegisterClient";
 import { hackathonSocialMetadata } from "@/lib/hackathon-meta";
 import { Lock, Ticket, Trophy, UserCheck, ArrowRight } from "lucide-react";
+import { getPartnerForHackathon, type Partner } from "@/lib/partners";
+
+/** Co-brand strip shown when someone arrives through a partner link. */
+function PartnerStrip({ partner }: { partner: Partner }) {
+  return (
+    <div className="wrap max-w-4xl pt-8">
+      <div className="flex flex-wrap items-center justify-center gap-3 rounded-2xl border-2 border-ink bg-[#0C081A] px-5 py-4 text-white">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo/lockup-on-dark.png" alt="RepoRally" className="h-7 w-auto bg-transparent" />
+        <span className="font-mono text-sm text-[#A29BCB]">×</span>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={partner.logo.src} alt={partner.name} width={partner.logo.width} height={partner.logo.height} className="h-8 w-auto bg-transparent" />
+        <span className="w-full text-center text-xs text-[#C3BDE6] sm:w-auto sm:pl-3">You are registering through {partner.name}.</span>
+      </div>
+    </div>
+  );
+}
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -34,9 +51,11 @@ export default async function HackathonRegisterPage({
   const { slug } = await params;
   const sp = searchParams ? await searchParams : {};
   const teamParam = sp.team || sp.invite || sp.code || sp.join;
-  const nextParam = teamParam
-    ? `/hackathons/${slug}/register?team=${encodeURIComponent(String(teamParam))}`
-    : `/hackathons/${slug}/register`;
+  const partner = getPartnerForHackathon(sp.via, slug);
+  const nextQuery = new URLSearchParams();
+  if (teamParam) nextQuery.set("team", String(teamParam));
+  if (partner) nextQuery.set("via", partner.key);
+  const nextParam = `/hackathons/${slug}/register${nextQuery.size ? `?${nextQuery}` : ""}`;
 
   const [user, hackathonData] = await Promise.all([
     getCurrentDbUser(),
@@ -103,6 +122,8 @@ export default async function HackathonRegisterPage({
 
   if (!user) {
     return (
+      <>
+      {partner && <PartnerStrip partner={partner} />}
       <div className="wrap max-w-4xl py-12">
         <div className="rounded-3xl border-2 border-ink bg-card p-6 sm:p-10 shadow-pop-lg space-y-6">
           <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.2em] text-purple">
@@ -169,10 +190,13 @@ export default async function HackathonRegisterPage({
           </div>
         </div>
       </div>
+      </>
     );
   }
 
   return (
+    <>
+    {partner && <PartnerStrip partner={partner} />}
     <HackathonRegisterClient
       user={{
         id: user.id,
@@ -183,6 +207,8 @@ export default async function HackathonRegisterPage({
       hackathon={hackathon}
       slug={slug}
       initialParticipant={existingParticipant}
+      source={partner?.key}
     />
+    </>
   );
 }

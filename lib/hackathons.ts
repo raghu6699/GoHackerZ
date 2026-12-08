@@ -74,6 +74,8 @@ export type HackathonParticipant = {
   submission?: HackathonSubmission;
   certificate?: HackathonCertificate;
   badges?: string[];
+  /** Partner key when the builder registered through a partner link (e.g. "syntax2code"). */
+  source?: string;
   createdAt: string;
 };
 
@@ -1075,6 +1077,7 @@ export async function registerBuilder(params: {
   teamOption: "solo" | "create" | "join";
   teamName?: string;
   teamInviteCode?: string;
+  source?: string;
 }): Promise<HackathonParticipant> {
   const existing = await getParticipantByEmail(params.hackathonId, params.email);
   const ticketNumber = existing ? existing.ticketNumber : generateTicketNumber();
@@ -1093,6 +1096,7 @@ export async function registerBuilder(params: {
     avatarUrl: params.avatarUrl || existing?.avatarUrl,
     themeStyle: params.themeStyle || existing?.themeStyle || "lime",
     isCaptain: existing?.isCaptain ?? false,
+    source: params.source || existing?.source,
     createdAt: existing?.createdAt || new Date().toISOString(),
   };
 

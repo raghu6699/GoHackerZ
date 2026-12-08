@@ -297,6 +297,8 @@ model HackathonParticipant {
   ticketNumber  String   @unique
   themeStyle    String   @default("lime")
   isCaptain     Boolean  @default(false)
+  /// Where the registration came from: null = RepoRally directly, otherwise a partner key (e.g. "syntax2code").
+  source        String?
   createdAt     DateTime @default(now())
 
   hackathon    Hackathon             @relation(fields: [hackathonId], references: [id], onDelete: Cascade)
@@ -305,6 +307,7 @@ model HackathonParticipant {
   certificates HackathonCertificate[]
 
   @@unique([hackathonId, email])
+  @@index([hackathonId, source])
   @@index([hackathonId])
   @@index([ticketNumber])
 }

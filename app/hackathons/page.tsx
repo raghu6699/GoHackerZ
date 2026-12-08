@@ -14,7 +14,7 @@ export const revalidate = 0;
 export const metadata: Metadata = {
   title: "Hackathons for Builders: Bolo & Build and More | RepoRally",
   description:
-    "Community hackathons on RepoRally. Join Bolo & Build, a one-day voice-only hackathon in Hyderabad and online, build for India, and publish your build log. Free to join, with verifiable certificates.",
+    "Community hackathons on RepoRally. Join Bolo & Build, a one-day voice-only hackathon in Kurnool and online, build for India, and publish your build log. Free to join, with verifiable certificates.",
   alternates: { canonical: `${SITE_URL}/hackathons` },
   openGraph: {
     type: "website",
