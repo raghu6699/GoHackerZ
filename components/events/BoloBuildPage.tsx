@@ -6,7 +6,7 @@ import { StickyRegisterBar } from "./StickyRegisterBar";
 import { WinnersSection } from "./WinnersSection";
 import { MyPassportBanner } from "@/components/MyPassportBanner";
 import { BOLO_VENUE } from "@/lib/curated-events";
-const FLOW_URL = "https://wisprflow.ai/downloads";
+export const FLOW_URL = "https://wisprflow.ai/downloads";
 
 import { Download, ExternalLink, ArrowRight, Mic, Hammer, PenLine, Shield, Trophy, Clock, MapPin, Globe2 } from "lucide-react";
 
@@ -27,7 +27,7 @@ const LOG_TEMPLATE = [
 ];
 
 /** The Flow logo is a trademark of its owner, used here to point people to the product. */
-function FlowWordmark({ className = "" }: { className?: string }) {
+export function FlowWordmark({ className = "" }: { className?: string }) {
   return (
     <span className={`inline-flex items-center rounded-xl bg-white px-3 py-1.5 ${className}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -46,7 +46,7 @@ const TRACK_VIS: Record<string, { accent: string; bg: string; phrase: string }> 
   citizen: { accent: "#B9A7FF", bg: "radial-gradient(120% 90% at 85% 0%,#3d2a85 0%,#0f1a3a 60%)", phrase: "Which schemes can I get?" },
 };
 
-const TRACK_STYLES = `
+export const TRACK_STYLES = `
 @keyframes bb-ripple { 0% { transform: scale(1); opacity: .55; } 100% { transform: scale(2.3); opacity: 0; } }
 @keyframes bb-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
 @keyframes bb-bar { from { transform: scaleY(.25); } to { transform: scaleY(1); } }
@@ -129,7 +129,7 @@ function PhoneScreen({ id, accent }: { id: string; accent: string }) {
   }
 }
 
-function TrackVisual({ id }: { id: string }) {
+export function TrackVisual({ id }: { id: string }) {
   const v = TRACK_VIS[id] ?? TRACK_VIS.citizen;
   return (
     <div className="relative mb-4 h-52 overflow-hidden rounded-2xl border border-white/10" style={{ background: v.bg }} aria-hidden>
@@ -169,7 +169,7 @@ function TrackVisual({ id }: { id: string }) {
   );
 }
 
-const PAGE_STYLES = `
+export const PAGE_STYLES = `
 @keyframes bb-reveal { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
 @supports (animation-timeline: view()) {
   .bb-reveal { animation: bb-reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 30%; }

@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, MapPin, Globe2, Trophy, PenLine, Sparkles, Users } from "lucide-react";
+import { ArrowRight, MapPin, Globe2, Trophy, PenLine, Sparkles, Users, Mic, Hammer, Download, ExternalLink } from "lucide-react";
+import { VoiceFlowPill } from "@/components/events/VoiceFlowPill";
+import { FlowWordmark, FLOW_URL, TrackVisual, TRACK_STYLES, PAGE_STYLES } from "@/components/events/BoloBuildPage";
 import { getHackathonBySlug } from "@/lib/hackathons";
 import { getPartnerForHackathon } from "@/lib/partners";
 import { BOLO_VENUE } from "@/lib/curated-events";
@@ -35,6 +37,7 @@ export default async function PartnerHackathonPage({ params }: { params: Params 
 
   return (
     <div className="min-h-screen bg-[#0B0820] text-white">
+      <style>{TRACK_STYLES + PAGE_STYLES}</style>
       <section className="relative overflow-hidden">
         <div
           aria-hidden
@@ -44,7 +47,20 @@ export default async function PartnerHackathonPage({ params }: { params: Params 
               "radial-gradient(700px 500px at 15% 0%, rgba(124,92,255,.35), transparent 60%), radial-gradient(600px 500px at 95% 30%, rgba(56,189,248,.18), transparent 60%)",
           }}
         />
-        <div className="relative mx-auto max-w-4xl px-4 sm:px-6 pt-14 pb-16 text-center">
+        <div
+          className="pointer-events-none absolute inset-0 opacity-[0.07] [background-size:28px_28px] bg-[radial-gradient(#fff_1px,transparent_1px)]"
+          aria-hidden
+        />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex h-14 items-end justify-center gap-[5px] opacity-[0.22]" aria-hidden>
+          {Array.from({ length: 64 }).map((_, i) => (
+            <span
+              key={i}
+              className="bb-bar w-[5px] rounded-full bg-gradient-to-t from-[#7C5CFF] to-[#C6FF3D]"
+              style={{ height: `${30 + ((i * 37) % 70)}%`, animationDelay: `${(i % 12) * 90}ms`, animationDuration: `${800 + (i % 7) * 140}ms` }}
+            />
+          ))}
+        </div>
+        <div className="relative mx-auto max-w-4xl px-4 sm:px-6 pt-14 pb-20 text-center">
           <div className="mx-auto mb-8 flex w-fit flex-wrap items-center justify-center gap-4 rounded-2xl border border-white/10 bg-white/[0.04] px-6 py-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/logo/lockup-on-dark.png" alt="RepoRally" className="h-8 sm:h-9 w-auto bg-transparent" />
@@ -63,6 +79,9 @@ export default async function PartnerHackathonPage({ params }: { params: Params 
 
           <div className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-[#B9A7FF]">
             A RepoRally × {partner.name} hackathon
+          </div>
+          <div className="mt-3 flex items-center justify-center gap-2 text-sm text-white/60">
+            Built by voice with <FlowWordmark />
           </div>
           <h1 className="mt-4 text-5xl sm:text-7xl font-black tracking-tighter leading-[0.95]">
             Bolo <span className="text-[#C6FF3D]">&amp;</span> Build
@@ -88,15 +107,65 @@ export default async function PartnerHackathonPage({ params }: { params: Params 
             ) : (
               <span className="rounded-2xl border border-white/20 px-7 py-4 text-base font-bold text-white/70">Registrations are closed</span>
             )}
-            <Link href={`/hackathons/${slug}`} className="rounded-2xl border border-white/20 px-7 py-4 text-base font-bold text-white hover:bg-white/10">
-              Tracks, rules and FAQ
-            </Link>
+            <a
+              href={FLOW_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-2xl bg-[#B9A7FF] px-7 py-4 text-base font-extrabold text-[#1A1440] transition hover:-translate-y-0.5"
+            >
+              <Download className="h-4 w-4" /> Get Wispr Flow
+            </a>
+          </div>
+
+          <div className="mt-10 flex justify-center">
+            <VoiceFlowPill />
           </div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-4xl px-4 sm:px-6 pb-14 space-y-6">
-        <h2 className="text-2xl sm:text-3xl font-black tracking-tight">How it works</h2>
+      <section className="bb-reveal mx-auto max-w-4xl px-4 sm:px-6 pb-14 space-y-6">
+        <h2 className="text-2xl sm:text-3xl font-black tracking-tight">Speak. Build. Write it up.</h2>
+        <div className="grid gap-4 md:grid-cols-3">
+          {[
+            { icon: Mic, t: "Speak it", d: "Dictate every prompt to your coding agent with Wispr Flow. Claude Code, Codex, Cursor or Copilot: your pick." },
+            { icon: Hammer, t: "Build it", d: "Pick a track and ship a working app in about 5 hours, solo or in a team of up to four." },
+            { icon: PenLine, t: "Write it up", d: "Publish your build log on RepoRally: how voice drove the build, what broke and what you learned." },
+          ].map((s) => (
+            <div key={s.t} className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#B9A7FF] text-[#1A1440]">
+                <s.icon className="h-5 w-5" />
+              </div>
+              <div className="mt-3 font-bold">{s.t}</div>
+              <p className="mt-1 text-sm leading-relaxed text-white/65">{s.d}</p>
+            </div>
+          ))}
+        </div>
+        <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-[#B9A7FF]/30 bg-[#B9A7FF]/10 p-5 sm:flex-row sm:items-center">
+          <p className="text-sm leading-relaxed text-white/75">
+            <strong className="text-white">Set up Wispr Flow before the day.</strong> Download it, sign in and test it with your coding agent. The free plan works.
+          </p>
+          <a href={FLOW_URL} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#B9A7FF] px-4 py-2.5 text-sm font-extrabold text-[#1A1440]">
+            Download <ExternalLink className="h-3.5 w-3.5" />
+          </a>
+        </div>
+      </section>
+
+      <section className="bb-reveal mx-auto max-w-4xl px-4 sm:px-6 pb-14 space-y-6">
+        <h2 className="text-2xl sm:text-3xl font-black tracking-tight">Five tracks. One real person in each.</h2>
+        <p className="text-sm text-white/65">Your app does not need voice features. The voice rule is about how you build it. The screens are example ideas.</p>
+        <div className="grid gap-4 md:grid-cols-2">
+          {hackathon.tracks.map((t) => (
+            <div key={t.id} className="rounded-2xl border border-white/10 bg-gradient-to-b from-white/[0.07] to-white/[0.02] p-5">
+              <TrackVisual id={t.id} />
+              <div className="font-bold">{t.title}</div>
+              <p className="mt-1 text-sm leading-relaxed text-white/65">{t.description}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="bb-reveal mx-auto max-w-4xl px-4 sm:px-6 pb-14 space-y-6">
+        <h2 className="text-2xl sm:text-3xl font-black tracking-tight">How you get a seat</h2>
         <div className="grid gap-4 md:grid-cols-3">
           {[
             { icon: Users, t: "1. Register here", d: `Sign in to RepoRally and register with this link. It's free, and you can come solo or with a squad of up to four.` },
@@ -112,7 +181,7 @@ export default async function PartnerHackathonPage({ params }: { params: Params 
         </div>
       </section>
 
-      <section className="mx-auto max-w-4xl px-4 sm:px-6 pb-14 space-y-6">
+      <section className="bb-reveal mx-auto max-w-4xl px-4 sm:px-6 pb-14 space-y-6">
         <h2 className="text-2xl sm:text-3xl font-black tracking-tight">What you can win</h2>
         <div className="rounded-3xl border border-[#C6FF3D]/40 bg-[#C6FF3D]/[0.07] p-6 text-center">
           <a href="https://www.careconnect.in/" target="_blank" rel="noopener noreferrer" className="mx-auto mb-4 inline-flex h-14 items-center rounded-2xl bg-white px-5" aria-label="CareConnect">
@@ -137,7 +206,7 @@ export default async function PartnerHackathonPage({ params }: { params: Params 
             <PenLine className="mt-0.5 h-5 w-5 shrink-0 text-[#C6FF3D]" />
             <div>
               <div className="font-bold">Best build log</div>
-              <div className="mt-1 text-sm text-white/65">A cash prize for the build log on RepoRally with the most upvotes and engagement.</div>
+              <div className="mt-1 text-sm text-white/65">A cash prize from RepoRally for the most upvoted, most engaged build log on RepoRally.</div>
             </div>
           </div>
         </div>
@@ -158,7 +227,7 @@ export default async function PartnerHackathonPage({ params }: { params: Params 
           </p>
         </div>
         <p className="mt-6 text-center text-xs text-white/40">
-          Claude Code, ChatGPT Go and Gemini are trademarks of their owners. Plans are given by the organisers, and no sponsorship by Anthropic, OpenAI or Google is implied.
+          Wispr Flow, Claude Code, ChatGPT Go and Gemini are trademarks of their owners. Plans are given by the organisers, and no sponsorship by Wispr, Anthropic, OpenAI or Google is implied.
         </p>
       </section>
     </div>
