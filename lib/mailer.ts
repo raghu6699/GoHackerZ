@@ -618,3 +618,69 @@ export function certificateEmail(params: {
     html,
   };
 }
+
+/** Deadline for the offline / online form, shown in the Bolo & Build update email. */
+export const BOLO_FORM_DEADLINE = "Friday 11 December, 8:00 pm IST";
+
+/**
+ * Bolo & Build: welcome + event update sent to everyone registered, asking
+ * them to say whether they will join in person (GPCET, Kurnool) or online.
+ * Styled in the RepoRally palette (ink #0B0820, purple #7C5CFF, lime #C6FF3D).
+ */
+export function boloUpdateEmail(params: { to: string; name: string; formUrl: string }): EmailMessage {
+  const esc = (s: string) =>
+    s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const first = (params.name || "").trim().split(/\s+/)[0] || "there";
+  const INK = "#0B0820", CARD = "#151033", CARD2 = "#1D1647", LIME = "#C6FF3D", PURPLE = "#7C5CFF", TEXT = "#FFFFFF", SOFT = "#D4CEF5", MUTED = "#8E88B8";
+  const font = "-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif";
+  const li = (t: string) => `<li style="margin:0 0 8px;color:${SOFT}">${t}</li>`;
+  const h2 = (t: string) => `<h2 style="font-family:${font};font-size:18px;font-weight:800;color:${TEXT};margin:0 0 10px">${t}</h2>`;
+  const card = (inner: string, bg = CARD, border = "") =>
+    `<tr><td style="padding:0 20px 14px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${bg};${border}border-radius:16px"><tr><td style="padding:22px 24px;font-family:${font};font-size:14px;line-height:1.65;color:${SOFT}">${inner}</td></tr></table></td></tr>`;
+  const bannerUrl = `${SITE_URL}/email/bolo-and-build-banner.png`;
+  const html = `<!doctype html>
+<html><head><meta charset="utf-8"><meta name="color-scheme" content="dark light"><meta name="supported-color-schemes" content="dark light"></head>
+<body style="margin:0;padding:0;background:${INK}">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${INK}" style="background:${INK}"><tr><td align="center" style="padding:16px 0">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:${INK}">
+  <tr><td style="padding:0 20px 14px"><a href="${SITE_URL}/hackathons/bolo-and-build" style="text-decoration:none"><img src="${bannerUrl}" width="560" alt="Bolo &amp; Build: build for India, say every line out loud. Sunday 13 December 2026, Kurnool and online." style="display:block;width:100%;max-width:560px;height:auto;border-radius:16px;border:0"></a></td></tr>
+  ${card(`<div style="font-family:'Courier New',monospace;font-size:12px;font-weight:700;letter-spacing:1.5px;color:${LIME};text-transform:uppercase;margin-bottom:8px">You are in</div>
+    <h1 style="font-family:${font};font-size:26px;font-weight:800;line-height:1.2;color:${TEXT};margin:0 0 10px">Congratulations, ${esc(first)}! You are in Bolo &amp; Build</h1>
+    <p style="margin:0 0 10px">Congratulations on securing your place in <strong style="color:${TEXT}">Bolo &amp; Build</strong>, the one-day voice-only hackathon from RepoRally. Welcome to RepoRally, where builders write, ship and learn in public. We are glad you are here.</p>
+    <p style="margin:0">Here is what you need to know, and one thing to do by Friday evening.</p>`)}
+  ${card(`<div style="font-family:'Courier New',monospace;font-size:12px;font-weight:700;letter-spacing:1.5px;color:${LIME};text-transform:uppercase;margin-bottom:8px">Action needed &middot; by ${BOLO_FORM_DEADLINE}</div>
+    <div style="font-size:19px;font-weight:800;line-height:1.3;color:${TEXT};margin-bottom:8px">Tell us how you will join: offline or online</div>
+    <div style="margin-bottom:16px">It takes one minute, and we need it to plan seats, snacks and logistics. Please fill the form by <strong style="color:${TEXT}">${BOLO_FORM_DEADLINE}</strong>.</div>
+    <a href="${esc(params.formUrl)}" style="display:inline-block;background:${LIME};color:${INK};padding:14px 24px;border-radius:12px;text-decoration:none;font-weight:900;font-size:14px;letter-spacing:.3px">OFFLINE OR ONLINE? FILL THE FORM &rarr;</a>
+    <div style="margin-top:16px;padding-top:14px;border-top:1px solid #3A2F78;font-size:13px;color:${TEXT}"><strong>No response by then?</strong> We will treat you as attending <strong>online</strong>. There are no last-minute changes, so please do it now.</div>`, CARD2, `border:2px solid ${PURPLE};`)}
+  ${card(`${h2("The hackathon")}
+    <div style="margin-bottom:12px">A free, one-day hackathon on <strong style="color:${TEXT}">Sunday 13 December 2026, 10:00 to 18:00 IST</strong>. You build an app for India by speaking to a coding agent with Wispr Flow, then publish your build log on RepoRally.</div>
+    <div style="margin-bottom:4px"><strong style="color:${LIME}">In person:</strong> G. Pullaiah College of Engineering and Technology (GPCET), Kurnool, Andhra Pradesh. Limited to 100 shortlisted students.</div>
+    <div style="margin-bottom:4px"><strong style="color:${LIME}">Online:</strong> from anywhere, same hours, same rules, same prizes.</div>
+    <div><strong style="color:${LIME}">At the venue:</strong> we provide snacks and cool drinks. Meals are not provided, so please arrange your own lunch.</div>`)}
+  ${card(`${h2("The rules in short")}
+    <ul style="margin:0;padding-left:20px">
+      ${li("Solo or a team of up to 4. Pick one of five tracks: Health, Farmers, Learning, Small business or Citizens.")}
+      ${li("Build by voice: dictate your prompts with Wispr Flow (the free plan works) to any coding agent. Typing is fine for small fixes.")}
+      ${li("Start from a blank, public repository, with commits made during the event.")}
+      ${li("Submit your repo, a demo video of 3 minutes or less, and your build log published on RepoRally. The build log is required to win a prize.")}
+      ${li("Submissions open at kickoff, and the deadline is announced on the day.")}
+      ${li("Bring a laptop, a charger and a headset with a mic. Install and test Wispr Flow and your coding agent before Sunday.")}
+    </ul>`)}
+  ${card(`${h2("What you can win")}
+    <ul style="margin:0;padding-left:20px">
+      ${li(`<strong style="color:${TEXT}">1st place:</strong> an opportunity to receive an offer for a Founder&#39;s Office role at CareConnect, at CareConnect&#39;s discretion.`)}
+      ${li(`<strong style="color:${TEXT}">2nd and 3rd place, Best UI, Best agentic flow:</strong> AI plans such as Claude Code, ChatGPT Go and Gemini.`)}
+      ${li(`<strong style="color:${TEXT}">Best build log:</strong> a cash prize for the most upvoted and engaged build log on RepoRally.`)}
+      ${li("Every finisher gets a Builder Passport and a certificate anyone can verify.")}
+    </ul>
+    <div style="margin-top:12px">Everything in full: <a href="${SITE_URL}/hackathons/bolo-and-build" style="color:${LIME};font-weight:700">${SITE_URL.replace(/^https?:\/\//, "")}/hackathons/bolo-and-build</a></div>`)}
+  <tr><td style="padding:6px 24px 4px;font-family:${font};font-size:14px;color:${SOFT}">See you on the 13th,<br><strong style="color:${TEXT}">Team RepoRally</strong></td></tr>
+  <tr><td style="padding:18px 24px 8px;font-family:${font};font-size:11px;line-height:1.6;color:${MUTED}">You received this because you registered for Bolo &amp; Build on RepoRally. Reply to this email with any question, or to stop getting event updates. Wispr Flow, Claude Code, ChatGPT Go, Gemini and CareConnect are trademarks of their owners; Anthropic, OpenAI, Google and Wispr Flow are not sponsors of this event.</td></tr>
+</table></td></tr></table></body></html>`;
+  return {
+    to: params.to,
+    subject: `Congratulations, you are in Bolo & Build! Please tell us offline or online by ${BOLO_FORM_DEADLINE}`,
+    html,
+  };
+}

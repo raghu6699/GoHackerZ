@@ -80,7 +80,7 @@ export const BOLO_AND_BUILD: HackathonData = {
   schedule: [
     { time: "10:00 IST", title: "Check-in and kickoff", description: "Registration desk, pass pickup, mic check, rules and tracks. Repo creation allowed from here.", status: "upcoming" },
     { time: "10:30 IST", title: "Build starts", description: "Voice only. Start the clock.", status: "upcoming" },
-    { time: "13:30 IST", title: "Lunch and mentor round", description: "Quick break, mentor check-ins and a build-log reminder.", status: "upcoming" },
+    { time: "13:30 IST", title: "Break and mentor round", description: "Snacks and cool drinks, mentor check-ins and a build-log reminder.", status: "upcoming" },
     { time: "15:30 IST", title: "Submissions close", description: "Repo, demo video (3 min max) and build log link due.", status: "upcoming" },
     { time: "16:00 IST", title: "Judging and shortlist", description: "Judges review submissions and pick the finalists.", status: "upcoming" },
     { time: "16:30 IST", title: "Finalist demos", description: "Shortlisted teams demo and answer questions.", status: "upcoming" },
@@ -131,6 +131,10 @@ export const BOLO_AND_BUILD: HackathonData = {
     {
       q: "Can I join online?",
       a: "Yes. Online teams register the same way, build the same hours and submit the same things. Shortlisted online teams present on video in the finalist demos.",
+    },
+    {
+      q: "What food will be provided at the venue?",
+      a: "Snacks and cool drinks are provided for everyone attending in person. Meals are not provided, so please arrange your own lunch.",
     },
     {
       q: "What is the build log?",

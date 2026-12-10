@@ -29,6 +29,7 @@ import {
   Calendar,
   Download,
 } from "lucide-react";
+import { BroadcastPanel } from "@/components/BroadcastPanel";
 import type { HackathonParticipant, HackathonCertificate, CertificateType } from "@/lib/hackathons";
 import type { HostHackathonProposal } from "@/lib/host-proposals";
 
@@ -605,6 +606,8 @@ export function AdminControlClient({
             </div>
           )}
         </div>
+
+        {slug === "bolo-and-build" && <BroadcastPanel slug={slug} />}
 
         {/* Section 2: ALL REGISTERED PARTICIPANTS & SQUADS DIRECTORY */}
         <div className="p-6 rounded-2xl bg-[#0F0C24] border border-[#251F47] shadow-xl">
