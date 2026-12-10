@@ -27,6 +27,7 @@ import {
   Mail,
   MessageSquare,
   Calendar,
+  Download,
 } from "lucide-react";
 import type { HackathonParticipant, HackathonCertificate, CertificateType } from "@/lib/hackathons";
 import type { HostHackathonProposal } from "@/lib/host-proposals";
@@ -72,6 +73,12 @@ export function AdminControlClient({
 }: AdminControlClientProps) {
   const [status, setStatus] = useState(initialStatus);
   const [participants, setParticipants] = useState<HackathonParticipant[]>(initialParticipants);
+  // Organizers who entered via a ?key= link keep that key for the Excel export.
+  const [hostKeyParam, setHostKeyParam] = useState("");
+  useEffect(() => {
+    const k = new URLSearchParams(window.location.search).get("key");
+    if (k) setHostKeyParam(`?key=${encodeURIComponent(k)}`);
+  }, []);
   const [certificates, setCertificates] = useState<HackathonCertificate[]>(initialCertificates);
   const [hostProposals, setHostProposals] = useState<HostHackathonProposal[]>([]);
   const [copiedEmailId, setCopiedEmailId] = useState<string | null>(null);
@@ -611,6 +618,15 @@ export function AdminControlClient({
                 Complete live directory of all Solo builders, Squad Captains, and Squad Members registered in this hackathon.
               </p>
             </div>
+
+            <a
+              href={`/api/hackathons/${slug}/participants/export${hostKeyParam}`}
+              download
+              className="inline-flex items-center gap-2 h-9 px-4 rounded-xl bg-[#C6FF3D] text-[#0F0C24] font-mono text-xs font-bold hover:brightness-110 transition"
+            >
+              <Download className="w-4 h-4" />
+              Export Excel
+            </a>
 
             {/* Search filter */}
             <div className="relative w-full sm:w-72">
