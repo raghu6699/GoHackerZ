@@ -684,3 +684,49 @@ export function boloUpdateEmail(params: { to: string; name: string; formUrl: str
     html,
   };
 }
+
+/** Deadline for the short attendance form in the lunch-update email. */
+export const BOLO_LUNCH_DEADLINE = "Saturday 12 December, 12:00 pm IST (noon)";
+
+/**
+ * Bolo & Build: short follow-up. Lunch, snacks and cool drinks are now provided
+ * at GPCET, and everyone (including online registrants) is welcome to attend in
+ * person. Asks for a 2-question answer by noon the next day, for planning.
+ */
+export function boloLunchEmail(params: { to: string; name: string; formUrl: string }): EmailMessage {
+  const esc = (s: string) =>
+    s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const first = (params.name || "").trim().split(/\s+/)[0] || "there";
+  const INK = "#0B0820", CARD = "#151033", CARD2 = "#1D1647", LIME = "#C6FF3D", PURPLE = "#7C5CFF", TEXT = "#FFFFFF", SOFT = "#D4CEF5", MUTED = "#8E88B8";
+  const font = "-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif";
+  const card = (inner: string, bg = CARD, border = "") =>
+    `<tr><td style="padding:0 20px 14px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${bg};${border}border-radius:16px"><tr><td style="padding:22px 24px;font-family:${font};font-size:14px;line-height:1.65;color:${SOFT}">${inner}</td></tr></table></td></tr>`;
+  const bannerUrl = `${SITE_URL}/email/bolo-and-build-banner.png`;
+  const html = `<!doctype html>
+<html><head><meta charset="utf-8"><meta name="color-scheme" content="dark light"><meta name="supported-color-schemes" content="dark light"></head>
+<body style="margin:0;padding:0;background:${INK}">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${INK}" style="background:${INK}"><tr><td align="center" style="padding:16px 0">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:${INK}">
+  <tr><td style="padding:0 20px 14px"><a href="${SITE_URL}/hackathons/bolo-and-build" style="text-decoration:none"><img src="${bannerUrl}" width="560" alt="Bolo &amp; Build: build for India, say every line out loud. Sunday 13 December 2026, Kurnool and online." style="display:block;width:100%;max-width:560px;height:auto;border-radius:16px;border:0"></a></td></tr>
+  ${card(`<div style="font-family:'Courier New',monospace;font-size:12px;font-weight:700;letter-spacing:1.5px;color:${LIME};text-transform:uppercase;margin-bottom:8px">Good news</div>
+    <h1 style="font-family:${font};font-size:26px;font-weight:800;line-height:1.2;color:${TEXT};margin:0 0 10px">Lunch is on us, ${esc(first)}</h1>
+    <p style="margin:0 0 10px">On <strong style="color:${TEXT}">Sunday 13 December</strong> at <strong style="color:${TEXT}">G. Pullaiah College of Engineering and Technology (GPCET), Kurnool</strong>, we will now provide <strong style="color:${LIME}">lunch, snacks and cool drinks</strong> for everyone who joins in person.</p>
+    <p style="margin:0">This includes anyone who registered to join online. If you can come to the college, you are welcome, with the same lunch.</p>`)}
+  ${card(`<div style="font-family:'Courier New',monospace;font-size:12px;font-weight:700;letter-spacing:1.5px;color:${LIME};text-transform:uppercase;margin-bottom:8px">Reply by ${BOLO_LUNCH_DEADLINE}</div>
+    <div style="font-size:19px;font-weight:800;line-height:1.3;color:${TEXT};margin-bottom:8px">Coming to GPCET, or joining online?</div>
+    <div style="margin-bottom:16px">Just two quick questions, under a minute. We need your answer to plan food and seats, so please reply by <strong style="color:${TEXT}">${BOLO_LUNCH_DEADLINE}</strong>.</div>
+    <a href="${esc(params.formUrl)}" style="display:inline-block;background:${LIME};color:${INK};padding:14px 24px;border-radius:12px;text-decoration:none;font-weight:900;font-size:14px;letter-spacing:.3px">TELL US: GPCET OR ONLINE? &rarr;</a>
+    <div style="margin-top:16px;padding-top:14px;border-top:1px solid #3A2F78;font-size:13px;color:${TEXT}"><strong>No reply by then?</strong> We will treat you as online, and we cannot plan lunch or a seat for you. Answered before? Please answer this short form again, it replaces your earlier reply.</div>`, CARD2, `border:2px solid ${PURPLE};`)}
+  ${card(`<div style="margin-bottom:4px"><strong style="color:${LIME}">When:</strong> Sunday 13 December 2026, 10:00 to 18:00 IST</div>
+    <div style="margin-bottom:4px"><strong style="color:${LIME}">Where:</strong> GPCET, Kurnool, or online from anywhere (same rules, same prizes)</div>
+    <div style="margin-bottom:4px"><strong style="color:${LIME}">Bring:</strong> a laptop, a charger and a headset with a mic</div>
+    <div>Full details and rules: <a href="${SITE_URL}/hackathons/bolo-and-build" style="color:${LIME};font-weight:700">${SITE_URL.replace(/^https?:\/\//, "")}/hackathons/bolo-and-build</a></div>`)}
+  <tr><td style="padding:6px 24px 4px;font-family:${font};font-size:14px;color:${SOFT}">See you on the 13th,<br><strong style="color:${TEXT}">Team RepoRally</strong></td></tr>
+  <tr><td style="padding:18px 24px 8px;font-family:${font};font-size:11px;line-height:1.6;color:${MUTED}">You received this because you registered for Bolo &amp; Build on RepoRally. Reply to this email with any question, or to stop getting event updates. Wispr Flow, Claude Code, ChatGPT Go, Gemini and CareConnect are trademarks of their owners; Anthropic, OpenAI, Google and Wispr Flow are not sponsors of this event.</td></tr>
+</table></td></tr></table></body></html>`;
+  return {
+    to: params.to,
+    subject: `Lunch is provided at GPCET! Coming or online? Please reply by Saturday 12 noon`,
+    html,
+  };
+}

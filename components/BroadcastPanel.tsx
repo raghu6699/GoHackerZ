@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Mail, Send, CheckCircle, AlertCircle } from "lucide-react";
 
-/** Organizer tool: send the welcome + "offline or online?" email to everyone registered. */
+/** Organizer tool: send the lunch update + "GPCET or online?" email to everyone registered. */
 export function BroadcastPanel({ slug }: { slug: string }) {
   const [formUrl, setFormUrl] = useState("");
   const [total, setTotal] = useState<number | null>(null);
@@ -55,10 +55,10 @@ export function BroadcastPanel({ slug }: { slug: string }) {
   return (
     <div className="p-6 rounded-2xl bg-[#0F0C24] border border-[#251F47] shadow-xl">
       <h2 className="text-lg font-bold text-white flex items-center gap-2">
-        <Mail className="w-5 h-5 text-[#C6FF3D]" /> Welcome email: venue and offline / online form
+        <Mail className="w-5 h-5 text-[#C6FF3D]" /> Lunch update email: GPCET or online form
       </h2>
       <p className="mt-1 text-sm text-[#a59fcf]">
-        Sends a short welcome, the event details, the rules and your Google Form link to everyone registered{total !== null ? ` (${total} unique emails)` : ""}.
+        Tells everyone registered that lunch, snacks and cool drinks are provided at GPCET, with your short Google Form link{total !== null ? ` (${total} unique emails)` : ""}.
         Send a test to yourself first.
       </p>
       <label className="mt-4 block font-mono text-xs uppercase tracking-wider text-[#8e88b8]">Google Form link</label>

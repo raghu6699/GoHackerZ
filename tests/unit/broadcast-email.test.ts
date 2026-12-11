@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { boloUpdateEmail } from "@/lib/mailer";
+import { boloLunchEmail, boloUpdateEmail } from "@/lib/mailer";
 import { isAllowedFormUrl } from "@/lib/broadcast";
 
 describe("Bolo & Build update email", () => {
@@ -53,5 +53,26 @@ describe("broadcast form link guard", () => {
   });
   it("rejects anything else", () => {
     for (const u of ["http://forms.gle/abc", "https://evil.com/forms.gle", "javascript:alert(1)", "", "not a url", undefined, 5]) expect(isAllowedFormUrl(u as any)).toBe(false);
+  });
+});
+
+describe("Bolo & Build lunch update email", () => {
+  const m = boloLunchEmail({ to: "a@x.com", name: "Ravi Kumar", formUrl: "https://forms.gle/abc" });
+  it("announces lunch, snacks and cool drinks at GPCET and welcomes online registrants", () => {
+    expect(m.subject).toMatch(/^Lunch is provided/);
+    expect(m.html).toContain("lunch, snacks and cool drinks");
+    expect(m.html).toContain("Lunch is on us, Ravi");
+    expect(m.html).toContain("registered to join online");
+    expect(m.html).toContain("GPCET");
+    expect(m.html).not.toMatch(/Meals are not provided/);
+  });
+  it("sets the noon deadline, the online default, and links the form", () => {
+    expect(m.html).toContain("Saturday 12 December, 12:00 pm IST");
+    expect(m.html).toContain("We will treat you as online");
+    expect(m.html).toContain('href="https://forms.gle/abc"');
+    expect(m.html).toMatch(/<img src="https?:\/\/[^"]+\/email\/bolo-and-build-banner\.png"/);
+  });
+  it("escapes the name", () => {
+    expect(boloLunchEmail({ to: "a@x.com", name: "<b>X</b>", formUrl: "https://forms.gle/a" }).html).toContain("Lunch is on us, &lt;b&gt;X&lt;/b&gt;");
   });
 });

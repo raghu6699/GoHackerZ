@@ -3,7 +3,7 @@ import { getHackathonBySlug } from "@/lib/hackathons";
 import { getCurrentDbUser } from "@/lib/profile";
 import { canUserManageHackathon } from "@/lib/admin-auth";
 import { getParticipantsForHackathon } from "@/lib/participant-store";
-import { sendEmail, boloUpdateEmail } from "@/lib/mailer";
+import { sendEmail, boloUpdateEmail, boloLunchEmail } from "@/lib/mailer";
 import { BOLO_SLUG } from "@/lib/curated-events";
 import { isAllowedFormUrl } from "@/lib/broadcast";
 
@@ -15,7 +15,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /**
  * POST /api/hackathons/bolo-and-build/broadcast  (organizer only)
- * Body: { formUrl, mode: "count" | "test" | "all", offset?, limit? }
+ * Body: { formUrl, template?: "lunch" (default) | "welcome", mode: "count" | "test" | "all", offset?, limit? }
  *  - count: how many unique registrants would get it (sends nothing)
  *  - test:  sends one copy to the signed-in organizer's own address
  *  - all:   sends one batch to registrants (deduplicated by email); the studio loops until done
@@ -49,10 +49,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
       return NextResponse.json({ success: false, error: "Add the Google Form link first (https://forms.gle/… or docs.google.com/forms/…)." }, { status: 400 });
     }
     const formUrl = body.formUrl.trim();
+    const build = body.template === "welcome" ? boloUpdateEmail : boloLunchEmail;
 
     if (mode === "test") {
       if (!user?.email) return NextResponse.json({ success: false, error: "No email on your account." }, { status: 400 });
-      const res = await sendEmail(boloUpdateEmail({ to: user.email, name: user.name || "there", formUrl }));
+      const res = await sendEmail(build({ to: user.email, name: user.name || "there", formUrl }));
       return NextResponse.json({ success: res.delivered, sent: res.delivered ? 1 : 0, to: user.email, error: res.delivered ? undefined : res.error || `Not delivered (${res.provider})` });
     }
 
@@ -65,7 +66,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
       const p = batch[i];
       try {
         const res = await Promise.race([
-          sendEmail(boloUpdateEmail({ to: p.email, name: p.name, formUrl })),
+          sendEmail(build({ to: p.email, name: p.name, formUrl })),
           new Promise<{ delivered: false; provider: string; error: string }>((resolve) =>
             setTimeout(() => resolve({ delivered: false, provider: "timeout", error: "Email provider timed out" }), 12000)
           ),

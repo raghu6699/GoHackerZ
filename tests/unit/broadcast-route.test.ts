@@ -50,6 +50,12 @@ describe("broadcast route", () => {
     expect(d.success).toBe(true);
     expect(sent.map((m) => m.to)).toEqual(["org@example.com"]);
   });
+  it("sends the lunch update by default and the welcome email on request", async () => {
+    await call({ mode: "test", formUrl: FORM });
+    await call({ mode: "test", formUrl: FORM, template: "welcome" });
+    expect(sent[0].subject).toMatch(/^Lunch is provided/);
+    expect(sent[1].subject).toMatch(/^Congratulations/);
+  });
   it("sends once per unique address, in batches, and reports done", async () => {
     const b1 = await (await call({ mode: "all", formUrl: FORM, offset: 0, limit: 2 })).json();
     expect(b1).toMatchObject({ sent: 2, total: 3, nextOffset: 2, done: false });
