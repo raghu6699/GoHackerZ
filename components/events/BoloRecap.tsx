@@ -102,7 +102,7 @@ const TILTS = ["-rotate-2", "rotate-1", "rotate-3", "-rotate-1", "rotate-2", "-r
 /** A photo pinned like a print: white border, handwritten-style note, slight tilt. */
 function Print({ s, tilt, className = "", sizes = "(max-width: 640px) 50vw, 25vw" }: { s: Shot; tilt: number; className?: string; sizes?: string }) {
   return (
-    <figure className={`${TILTS[tilt % TILTS.length]} rounded-md bg-[#FBFAF6] p-2 pb-1 shadow-[0_18px_40px_rgba(0,0,0,0.45)] transition-transform duration-300 hover:z-10 hover:rotate-0 hover:scale-[1.04] motion-reduce:transition-none ${className}`}>
+    <figure className={`${TILTS[tilt % TILTS.length]} rounded-md bg-[#FBFAF6] p-2 pb-1 shadow-[0_18px_40px_rgba(0,0,0,0.45)] ${className}`}>
       <a href={s.src} target="_blank" rel="noopener noreferrer" className="block">
         <Image src={s.src} alt={s.alt} width={s.w} height={s.h} sizes={sizes} className="h-auto w-full rounded-sm bg-transparent" />
       </a>
