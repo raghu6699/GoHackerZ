@@ -73,26 +73,68 @@ export const BOLO_WINNERS: {
 
 const P = "/events/bolo-and-build";
 
-export const BOLO_GALLERY: { src: string; w: number; h: number; alt: string }[] = [
-  { src: `${P}/group.jpg`, w: 1600, h: 1200, alt: "Participants, faculty and the organizer at Bolo & Build, G. Pullaiah College of Engineering and Technology, Kurnool" },
-  { src: `${P}/room.jpg`, w: 900, h: 1600, alt: "A full room of builders at their laptops" },
-  { src: `${P}/wispr-team.jpg`, w: 900, h: 1600, alt: "A team building with Wispr Flow open on their laptop" },
-  { src: `${P}/innovexa.jpg`, w: 1600, h: 1200, alt: "Team Innovexa with the organizer" },
-  { src: `${P}/voice-prompt.jpg`, w: 900, h: 1600, alt: "A spoken prompt turning into an app on screen" },
-  { src: `${P}/wispr-dashboard.jpg`, w: 900, h: 1600, alt: "Checking Wispr Flow usage during the build" },
-  { src: `${P}/mentoring.jpg`, w: 900, h: 1600, alt: "Mentor check-in at a team's desk" },
-  { src: `${P}/building.jpg`, w: 720, h: 1280, alt: "A team working through their idea together" },
-  { src: `${P}/focus.jpg`, w: 900, h: 1600, alt: "Builders focused on their projects" },
-  { src: `${P}/innovexa-pitch.jpg`, w: 900, h: 1600, alt: "Team Innovexa presenting Sasyantra AI" },
-  { src: `${P}/echo-chambers.jpg`, w: 900, h: 1600, alt: "Team Echo Chambers presenting their project" },
-  { src: `${P}/rohith.jpg`, w: 900, h: 1600, alt: "Rohith explaining ThinkCode" },
-  { src: `${P}/wispr-screen.jpg`, w: 900, h: 1600, alt: "Wispr Flow on a participant's laptop" },
-  { src: `${P}/announcement.jpg`, w: 900, h: 1600, alt: "Announcing the winners" },
-];
+type Shot = { src: string; w: number; h: number; alt: string; note: string };
+const shot = (name: string, w: number, h: number, note: string, alt: string): Shot => ({ src: `${P}/wall-${name}.jpg`, w, h, note, alt });
+
+/** Every photo from the day, keyed so the page can scatter them in different places. */
+export const SHOTS = {
+  group: shot("group", 1600, 1200, "The whole crew", "Participants, faculty and the organizer at Bolo & Build, G. Pullaiah College of Engineering and Technology, Kurnool"),
+  innovexa: shot("innovexa", 1600, 1200, "Team Innovexa", "Team Innovexa with the organizer"),
+  moment: shot("moment", 1600, 1200, "Peace out ✌️", "A participant with the organizer in front of the Bolo & Build screen"),
+  snackTable: shot("snack-table", 900, 1200, "Fuel for builders", "A table lined with snacks and cool drinks"),
+  snackRun: shot("snack-run", 900, 1200, "Snack run!", "A participant smiling as she carries snacks"),
+  snackCode: shot("snack-code", 900, 1200, "Chips + code", "Typing on a laptop next to a packet of chips"),
+  wisprTeam: shot("wispr-team", 900, 1200, "Flow is on", "A smiling team with Wispr Flow open on their laptop"),
+  wisprUsage: shot("wispr-usage", 900, 1200, "Checking the word count", "Checking Wispr Flow usage during the build"),
+  voicePrompt: shot("voice-prompt", 900, 900, "Said it. Built it.", "A spoken prompt turning into an app on screen"),
+  mentoring: shot("mentoring", 900, 1200, "Stuck? Ask.", "Mentor check-in at a team's desk"),
+  room: shot("room", 900, 1200, "Full house", "A room full of builders at their laptops"),
+  building: shot("building", 720, 960, "Heads together", "A team working through their idea together"),
+  focus: shot("focus", 900, 1200, "Deep focus", "Builders focused on their projects"),
+  pitchInnovexa: shot("pitch-innovexa", 900, 1200, "Sasyantra AI pitch", "Team Innovexa presenting Sasyantra AI"),
+  pitchEcho: shot("pitch-echo", 900, 1200, "Echo Chambers pitch", "Team Echo Chambers presenting their project"),
+  rohith: shot("rohith", 900, 1200, "Rohith, ThinkCode", "Rohith explaining ThinkCode"),
+  announcement: shot("announcement", 900, 1200, "And the winner is…", "Announcing the winners"),
+};
+
+const TILTS = ["-rotate-2", "rotate-1", "rotate-3", "-rotate-1", "rotate-2", "-rotate-3"];
+
+/** A photo pinned like a print: white border, handwritten-style note, slight tilt. */
+function Print({ s, tilt, className = "", sizes = "(max-width: 640px) 50vw, 25vw" }: { s: Shot; tilt: number; className?: string; sizes?: string }) {
+  return (
+    <figure className={`${TILTS[tilt % TILTS.length]} rounded-md bg-[#FBFAF6] p-2 pb-1 shadow-[0_18px_40px_rgba(0,0,0,0.45)] transition-transform duration-300 hover:z-10 hover:rotate-0 hover:scale-[1.04] motion-reduce:transition-none ${className}`}>
+      <a href={s.src} target="_blank" rel="noopener noreferrer" className="block">
+        <Image src={s.src} alt={s.alt} width={s.w} height={s.h} sizes={sizes} className="h-auto w-full rounded-sm bg-transparent" />
+      </a>
+      <figcaption className="px-1 py-2 text-center font-mono text-xs font-bold italic text-[#1A1440]">{s.note}</figcaption>
+    </figure>
+  );
+}
+
+/** A loose handful of prints to drop between other sections of the page. */
+export function BoloPhotoStrip({ names, offset = 0 }: { names: (keyof typeof SHOTS)[]; offset?: number }) {
+  const stagger = ["sm:translate-y-0", "sm:translate-y-10", "sm:-translate-y-4", "sm:translate-y-6"];
+  return (
+    <div aria-label="Photos from the day" className="mx-auto grid max-w-4xl grid-cols-2 items-start gap-4 px-4 py-10 sm:grid-cols-3 sm:gap-6 sm:px-6">
+      {names.map((n, i) => (
+        <Print key={n} s={SHOTS[n]} tilt={i + offset} className={stagger[(i + offset) % stagger.length]} />
+      ))}
+    </div>
+  );
+}
+
+/** The wall order mixes wide and tall shots so the columns stay uneven and lively. */
+const WALL: (keyof typeof SHOTS)[] = ["snackRun", "innovexa", "wisprTeam", "rohith", "voicePrompt", "pitchEcho", "snackTable", "moment"];
 
 export function BoloRecap() {
   return (
     <>
+      <div className="relative mx-auto max-w-4xl px-4 pb-6 pt-14 sm:px-6">
+        <Print s={SHOTS.group} tilt={3} sizes="(max-width: 900px) 100vw, 900px" />
+        <Print s={SHOTS.snackCode} tilt={0} className="absolute -left-10 top-2 hidden w-36 lg:block xl:-left-24 xl:w-44" />
+        <Print s={SHOTS.mentoring} tilt={2} className="absolute -right-10 bottom-0 hidden w-36 lg:block xl:-right-24 xl:w-44" />
+      </div>
+
       <section id="winners" className="mx-auto max-w-6xl px-4 sm:px-6 py-16 space-y-8">
         <div className="space-y-2">
           <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-[#C6FF3D]">13 December 2026 · G. Pullaiah College of Engineering and Technology, Kurnool, and online</p>
@@ -135,11 +177,9 @@ export function BoloRecap() {
           <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-[#C6FF3D]">Edition one</p>
           <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-white">From the room</h2>
         </div>
-        <div className="columns-2 gap-3 sm:columns-3 lg:columns-4">
-          {BOLO_GALLERY.map((g) => (
-            <a key={g.src} href={g.src} target="_blank" rel="noopener noreferrer" className="mb-3 block break-inside-avoid overflow-hidden rounded-xl">
-              <Image src={g.src} alt={g.alt} width={g.w} height={g.h} sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw" className="h-auto w-full bg-transparent" />
-            </a>
+        <div className="columns-2 gap-5 pt-2 sm:columns-3 lg:columns-4">
+          {WALL.map((n, i) => (
+            <Print key={n} s={SHOTS[n]} tilt={i} className="mb-6 break-inside-avoid" />
           ))}
         </div>
       </section>

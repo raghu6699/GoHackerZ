@@ -3,7 +3,7 @@ import type { HackathonData, HackathonCertificate } from "@/lib/hackathons";
 import { VoiceFlowPill } from "./VoiceFlowPill";
 import { EventCountdown } from "./EventCountdown";
 import { StickyRegisterBar } from "./StickyRegisterBar";
-import { BoloRecap } from "./BoloRecap";
+import { BoloRecap, BoloPhotoStrip } from "./BoloRecap";
 import { MyPassportBanner } from "@/components/MyPassportBanner";
 import { BOLO_VENUE } from "@/lib/curated-events";
 export const FLOW_URL = "https://wisprflow.ai/downloads";
@@ -390,6 +390,8 @@ export function BoloBuildPage({
         </div>
       </section>
 
+      {(hackathon.status === "COMPLETED" || hackathon.status === "JUDGING") && <BoloPhotoStrip names={["room", "focus", "pitchInnovexa"]} />}
+
       {/* RULES + JUDGING */}
       <section className="bb-reveal mx-auto max-w-6xl px-4 sm:px-6 py-16 grid gap-10 lg:grid-cols-2">
         <div className="space-y-6">
@@ -564,6 +566,8 @@ export function BoloBuildPage({
           ))}
         </div>
       </section>
+
+      {(hackathon.status === "COMPLETED" || hackathon.status === "JUDGING") && <BoloPhotoStrip names={["announcement", "building", "wisprUsage"]} offset={2} />}
 
       {/* FINAL CTA */}
       <section className="bb-reveal mx-auto max-w-4xl px-4 sm:px-6 pb-20 pt-6 text-center space-y-6">
