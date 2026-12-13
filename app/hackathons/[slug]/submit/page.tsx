@@ -206,14 +206,14 @@ export default function HackathonSubmitPage() {
             {hackathonStatus === "COMPLETED"
               ? "Submissions Concluded"
               : hackathonStatus === "JUDGING"
-              ? "Submissions Locked for Judging"
+              ? "Submissions Closed"
               : "Submit Your Project"}
           </h1>
           <p className="text-sm sm:text-base text-body">
             {hackathonStatus === "COMPLETED"
               ? "This hackathon has ended and final results & certificates have been minted."
               : hackathonStatus === "JUDGING"
-              ? "The submission deadline has closed. Project evaluations are underway."
+              ? "The submission deadline has passed. Evaluation is in progress."
               : "No heavy video or PDF file uploads. Simply link your GitHub repo, live demo, Gamma pitch deck, and YouTube walkthrough."}
           </p>
         </div>
@@ -241,7 +241,7 @@ export default function HackathonSubmitPage() {
               <span>
                 {hackathonStatus === "COMPLETED"
                   ? "Hackathon finalized: Project submissions and edits are closed."
-                  : "Judging in progress: Project submissions are locked."}
+                  : "Submissions are closed. Evaluation in progress."}
               </span>
             </div>
 

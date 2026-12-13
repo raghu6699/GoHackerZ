@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { getCuratedEvent, CURATED_EVENTS } from "./curated-events";
+import { resolveHackathonStatus } from "./submission-window";
 
 /**
  * RepoRally Hackathons Domain Layer
@@ -503,7 +504,8 @@ async function loadHackathonBySlug(slug: string): Promise<HackathonData | null> 
   const curated = getCuratedEvent(cleanSlug);
   if (curated) {
     const persistedStatus = getPersistedHackathonStatus(curated.slug);
-    return { ...curated, status: (persistedStatus as any) || curated.status };
+    const baseStatus = (persistedStatus as string) || curated.status;
+    return { ...curated, status: resolveHackathonStatus(baseStatus, curated.submissionDeadline) as HackathonData["status"] };
   }
   let liveStatus = FLAGSHIP_HACKATHON.status;
 

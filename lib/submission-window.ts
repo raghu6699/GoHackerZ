@@ -31,3 +31,18 @@ export function getSubmissionWindow(
   if (Number.isFinite(end) && now > end) return { open: false, reason: "closed", opensAt, closesAt };
   return { open: true, reason: "open", opensAt, closesAt };
 }
+
+/**
+ * Status to show and enforce right now. An UPCOMING or ACTIVE hackathon flips to JUDGING
+ * by itself the moment its submission deadline passes, so the form closes on time even if
+ * nobody presses the button. An organizer-set JUDGING / COMPLETED status is never changed.
+ */
+export function resolveHackathonStatus(
+  baseStatus: string,
+  submissionDeadline: string | undefined,
+  now: number = Date.now()
+): string {
+  if (baseStatus !== "UPCOMING" && baseStatus !== "ACTIVE") return baseStatus;
+  const t = submissionDeadline ? new Date(submissionDeadline).getTime() : NaN;
+  return Number.isFinite(t) && now >= t ? "JUDGING" : baseStatus;
+}
