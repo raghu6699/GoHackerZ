@@ -31,7 +31,7 @@ export const BOLO_AND_BUILD: HackathonData = {
   status: "UPCOMING",
   startDate: "2026-12-13T04:30:00.000Z",
   endDate: "2026-12-13T12:30:00.000Z",
-  submissionDeadline: "2026-12-13T10:38:00.000Z", // 16:08 IST (extended 10 min): the site flips to JUDGING by itself at this moment
+  submissionDeadline: "2026-12-13T10:50:00.000Z", // 16:20 IST (extended): the site flips to JUDGING by itself at this moment
   prizePool: "CareConnect opportunity, AI plans and a cash prize for the best build log",
   participantCount: 0,
   teamCount: 0,
