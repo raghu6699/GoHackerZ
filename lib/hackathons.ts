@@ -483,7 +483,8 @@ export async function getHackathonBySlug(slug: string): Promise<HackathonData | 
         ...base,
         // The database is the source of truth for the event's phase. Proposal-built
         // events used to read it from per-server memory, so a close never showed up.
-        status: (row.status as HackathonData["status"]) || base.status,
+        // The deadline still wins: an open phase flips to JUDGING the moment it passes.
+        status: resolveHackathonStatus((row.status as string) || base.status, base.submissionDeadline) as HackathonData["status"],
         participantCount:
           base.slug === FLAGSHIP_HACKATHON.slug
             ? Math.max(row._count.participants, base.participantCount)
