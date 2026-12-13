@@ -78,7 +78,7 @@ const shot = (name: string, w: number, h: number, note: string, alt: string): Sh
 
 /** Every photo from the day, keyed so the page can scatter them in different places. */
 export const SHOTS = {
-  group: shot("group", 1600, 1200, "The whole crew", "Participants, faculty and the organizer at Bolo & Build, G. Pullaiah College of Engineering and Technology, Kurnool"),
+  group: shot("group", 1600, 1200, "Winners & friends", "Participants, faculty and the organizer at Bolo & Build, G. Pullaiah College of Engineering and Technology, Kurnool"),
   innovexa: shot("innovexa", 1600, 1200, "Team Innovexa", "Team Innovexa with the organizer"),
   moment: shot("moment", 1600, 1200, "Peace out ✌️", "A participant with the organizer in front of the Bolo & Build screen"),
   snackTable: shot("snack-table", 900, 1200, "Fuel for builders", "A table lined with snacks and cool drinks"),
@@ -104,7 +104,7 @@ function Print({ s, tilt, className = "", sizes = "(max-width: 640px) 50vw, 25vw
   return (
     <figure className={`${TILTS[tilt % TILTS.length]} rounded-md bg-[#FBFAF6] p-2 pb-1 shadow-[0_18px_40px_rgba(0,0,0,0.45)] ${className}`}>
       <a href={s.src} target="_blank" rel="noopener noreferrer" className="block">
-        <Image src={s.src} alt={s.alt} width={s.w} height={s.h} sizes={sizes} className="h-auto w-full rounded-sm bg-transparent" />
+        <Image src={s.src} alt={s.alt} width={s.w} height={s.h} sizes={sizes} loading="eager" className="h-auto w-full rounded-sm bg-transparent" />
       </a>
       <figcaption className="px-1 py-2 text-center font-mono text-xs font-bold italic text-[#1A1440]">{s.note}</figcaption>
     </figure>
@@ -124,7 +124,8 @@ export function BoloPhotoStrip({ names, offset = 0 }: { names: (keyof typeof SHO
 }
 
 /** The wall order mixes wide and tall shots so the columns stay uneven and lively. */
-const WALL: (keyof typeof SHOTS)[] = ["snackRun", "innovexa", "wisprTeam", "rohith", "voicePrompt", "pitchEcho", "snackTable", "moment"];
+// Four tall shots on the first row, the wider ones on the second, so the rows stay even.
+const WALL: (keyof typeof SHOTS)[] = ["snackRun", "wisprTeam", "rohith", "pitchEcho", "innovexa", "voicePrompt", "snackTable", "moment"];
 
 export function BoloRecap() {
   return (
@@ -177,9 +178,9 @@ export function BoloRecap() {
           <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-[#C6FF3D]">Edition one</p>
           <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-white">From the room</h2>
         </div>
-        <div className="columns-2 gap-5 pt-2 sm:columns-3 lg:columns-4">
+        <div className="grid grid-cols-2 items-start gap-4 pt-2 sm:grid-cols-4 sm:gap-6">
           {WALL.map((n, i) => (
-            <Print key={n} s={SHOTS[n]} tilt={i} className="mb-6 break-inside-avoid" />
+            <Print key={n} s={SHOTS[n]} tilt={i} />
           ))}
         </div>
       </section>
