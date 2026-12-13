@@ -178,10 +178,13 @@ export async function ensureTablesExist(): Promise<void> {
         "pitchDeckUrl" TEXT,
         "videoUrl" TEXT,
         "gammaUrl" TEXT,
+        "buildLogUrl" TEXT,
         "techStack" TEXT[] NOT NULL DEFAULT '{}',
         "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
         "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
       );
+
+      ALTER TABLE "HackathonSubmission" ADD COLUMN IF NOT EXISTS "buildLogUrl" TEXT;
 
       DO $$ BEGIN
         -- If techStack column in HackathonSubmission is not text array, safely drop and re-add as TEXT[]
@@ -588,6 +591,7 @@ export async function getParticipantByTicket(ticketNumber: string): Promise<Hack
             pitchDeckUrl: sub.pitchDeckUrl || undefined,
             videoUrl: sub.videoUrl || undefined,
             gammaUrl: sub.gammaUrl || undefined,
+            buildLogUrl: sub.buildLogUrl || undefined,
             techStack: (sub.techStack as string[]) || [],
             authorName: dbRow.name,
             createdAt: sub.createdAt.toISOString(),
@@ -769,6 +773,7 @@ export async function getParticipantsForHackathon(hackathonIdOrSlug?: string): P
             pitchDeckUrl: s.pitchDeckUrl || undefined,
             videoUrl: s.videoUrl || undefined,
             gammaUrl: s.gammaUrl || undefined,
+            buildLogUrl: s.buildLogUrl || undefined,
             techStack: (s.techStack as string[]) || [],
             authorName: s.participant?.name || "RepoRally Builder",
             createdAt: s.createdAt.toISOString(),
@@ -819,6 +824,7 @@ export async function getParticipantsForHackathon(hackathonIdOrSlug?: string): P
               pitchDeckUrl: sub.pitchDeckUrl || undefined,
               videoUrl: sub.videoUrl || undefined,
               gammaUrl: sub.gammaUrl || undefined,
+              buildLogUrl: sub.buildLogUrl || undefined,
               techStack: (sub.techStack as string[]) || [],
               authorName: p.name,
               createdAt: sub.createdAt.toISOString(),
@@ -2360,6 +2366,7 @@ export async function persistSubmission(submission: HackathonSubmission): Promis
                 pitchDeckUrl: submission.pitchDeckUrl || null,
                 videoUrl: submission.videoUrl || null,
                 gammaUrl: submission.gammaUrl || null,
+                buildLogUrl: submission.buildLogUrl || null,
                 techStack: submission.techStack || [],
                 trackId: submission.trackId || null,
               },
@@ -2379,6 +2386,7 @@ export async function persistSubmission(submission: HackathonSubmission): Promis
                 pitchDeckUrl: submission.pitchDeckUrl || null,
                 videoUrl: submission.videoUrl || null,
                 gammaUrl: submission.gammaUrl || null,
+                buildLogUrl: submission.buildLogUrl || null,
                 techStack: submission.techStack || [],
                 trackId: submission.trackId || null,
               },
@@ -2389,8 +2397,8 @@ export async function persistSubmission(submission: HackathonSubmission): Promis
           // 2. Direct Raw SQL Fallback
           await prisma.$executeRawUnsafe(
             `INSERT INTO "HackathonSubmission" 
-              ("id", "hackathonId", "participantId", "teamId", "title", "tagline", "description", "repoUrl", "demoUrl", "pitchDeckUrl", "videoUrl", "gammaUrl", "techStack", "updatedAt")
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, NOW())
+              ("id", "hackathonId", "participantId", "teamId", "title", "tagline", "description", "repoUrl", "demoUrl", "pitchDeckUrl", "videoUrl", "gammaUrl", "buildLogUrl", "techStack", "updatedAt")
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, NOW())
              ON CONFLICT ("id") DO UPDATE SET
               "title" = EXCLUDED."title",
               "tagline" = EXCLUDED."tagline",
@@ -2400,6 +2408,7 @@ export async function persistSubmission(submission: HackathonSubmission): Promis
               "pitchDeckUrl" = EXCLUDED."pitchDeckUrl",
               "videoUrl" = EXCLUDED."videoUrl",
               "gammaUrl" = EXCLUDED."gammaUrl",
+              "buildLogUrl" = EXCLUDED."buildLogUrl",
               "techStack" = EXCLUDED."techStack",
               "updatedAt" = NOW();`,
             submission.id,
@@ -2414,6 +2423,7 @@ export async function persistSubmission(submission: HackathonSubmission): Promis
             submission.pitchDeckUrl || null,
             submission.videoUrl || null,
             submission.gammaUrl || null,
+            submission.buildLogUrl || null,
             submission.techStack || []
           );
         }

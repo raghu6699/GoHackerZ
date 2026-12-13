@@ -157,6 +157,18 @@ export default async function HackathonSubmissionsPage({
                     </a>
                   )}
 
+                  {sub.buildLogUrl && (
+                    <a
+                      href={sub.buildLogUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn-sm bg-bg border border-ink/20 hover:border-ink text-ink font-mono text-xs font-bold flex items-center gap-1.5"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" />
+                      <span>BUILD LOG</span>
+                    </a>
+                  )}
+
                   {sub.gammaUrl && (
                     <a
                       href={sub.gammaUrl}

@@ -23,6 +23,7 @@ export default function HackathonSubmitPage() {
   const [pitchDeckUrl, setPitchDeckUrl] = useState("");
   const [videoUrl, setVideoUrl] = useState("");
   const [gammaUrl, setGammaUrl] = useState("");
+  const [buildLogUrl, setBuildLogUrl] = useState("");
   const [techStackInput, setTechStackInput] = useState("Next.js, TypeScript, Supabase, Tailwind");
 
   const [loading, setLoading] = useState(false);
@@ -76,6 +77,7 @@ export default function HackathonSubmitPage() {
               setPitchDeckUrl(s.pitchDeckUrl || "");
               setVideoUrl(s.videoUrl || "");
               setGammaUrl(s.gammaUrl || "");
+              setBuildLogUrl(s.buildLogUrl || "");
               if (s.trackId) setTrackId(s.trackId);
               if (s.techStack && s.techStack.length > 0) {
                 setTechStackInput(s.techStack.join(", "));
@@ -109,6 +111,10 @@ export default function HackathonSubmitPage() {
       setError("Project title and GitHub repository link are required.");
       return;
     }
+    if (!buildLogUrl.trim()) {
+      setError("Add your build log link. Publish it on RepoRally first, then paste the link here.");
+      return;
+    }
 
     setError(null);
     setLoading(true);
@@ -133,6 +139,7 @@ export default function HackathonSubmitPage() {
           pitchDeckUrl,
           videoUrl,
           gammaUrl,
+          buildLogUrl,
           techStack,
         }),
       });
@@ -455,6 +462,24 @@ export default function HackathonSubmitPage() {
                   className="w-full px-4 py-3 bg-bg border-2 border-ink/20 focus:border-purple rounded-xl font-sans text-sm text-ink outline-none transition-all"
                 />
               </div>
+            </div>
+
+            {/* Build log (required for prize eligibility) */}
+            <div className="space-y-1.5">
+              <label className="font-mono text-xs font-bold text-ink block">
+                BUILD LOG URL (REPORALLY) <span className="text-pink">*</span>
+              </label>
+              <input
+                type="url"
+                required
+                placeholder="https://reporally.com/article/your-build-log"
+                value={buildLogUrl}
+                onChange={(e) => setBuildLogUrl(e.target.value)}
+                className="w-full px-4 py-3 bg-bg border-2 border-ink/20 focus:border-purple rounded-xl font-sans text-sm text-ink outline-none transition-all"
+              />
+              <p className="text-[11px] text-muted">
+                Publish your build log on RepoRally first (include your Wispr Flow stats screenshot), then paste its link here. It is required to be eligible for prizes.
+              </p>
             </div>
 
             {/* Pitch Deck & Video URLs (Lightweight Media Links) */}

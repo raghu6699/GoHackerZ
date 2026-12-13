@@ -104,6 +104,7 @@ export type HackathonSubmission = {
   pitchDeckUrl?: string; // PPT, Gamma, Google Slides, Pitch
   videoUrl?: string; // YouTube, Loom
   gammaUrl?: string; // Gamma presentation URL
+  buildLogUrl?: string; // RepoRally build log (required for prize eligibility)
   techStack: string[];
   authorName: string;
   createdAt: string;
@@ -775,6 +776,7 @@ export async function getParticipantByTicket(ticketNumber: string): Promise<Hack
             pitchDeckUrl: rawSub.pitchDeckUrl || undefined,
             videoUrl: rawSub.videoUrl || undefined,
             gammaUrl: rawSub.gammaUrl || undefined,
+            buildLogUrl: (rawSub as { buildLogUrl?: string | null }).buildLogUrl || undefined,
             techStack: (rawSub.techStack as string[]) || [],
             authorName: dbRow.name,
             createdAt: rawSub.createdAt.toISOString(),
@@ -955,6 +957,7 @@ export async function getParticipantByEmail(
             pitchDeckUrl: rawSub.pitchDeckUrl || undefined,
             videoUrl: rawSub.videoUrl || undefined,
             gammaUrl: rawSub.gammaUrl || undefined,
+            buildLogUrl: (rawSub as { buildLogUrl?: string | null }).buildLogUrl || undefined,
             techStack: (rawSub.techStack as string[]) || [],
             authorName: dbRow.name,
             createdAt: rawSub.createdAt.toISOString(),
@@ -1156,6 +1159,7 @@ export async function submitProject(params: {
   pitchDeckUrl?: string;
   videoUrl?: string;
   gammaUrl?: string;
+  buildLogUrl?: string;
   techStack: string[];
 }): Promise<HackathonSubmission> {
   const participant = await getParticipantByTicket(params.ticketNumber);
@@ -1175,6 +1179,7 @@ export async function submitProject(params: {
     pitchDeckUrl: params.pitchDeckUrl?.trim(),
     videoUrl: params.videoUrl?.trim(),
     gammaUrl: params.gammaUrl?.trim(),
+    buildLogUrl: params.buildLogUrl?.trim(),
     techStack: params.techStack.length > 0 ? params.techStack : ["Next.js", "TypeScript"],
     authorName: participant?.name || "Anonymous Builder",
     createdAt: new Date().toISOString(),
@@ -1219,6 +1224,7 @@ export async function getAllSubmissions(hackathonId?: string): Promise<Hackathon
           pitchDeckUrl: s.pitchDeckUrl || undefined,
           videoUrl: s.videoUrl || undefined,
           gammaUrl: s.gammaUrl || undefined,
+          buildLogUrl: (s as { buildLogUrl?: string | null }).buildLogUrl || undefined,
           techStack: (s.techStack as string[]) || [],
           authorName: s.participant?.name || "Builder",
           createdAt: s.createdAt.toISOString(),
@@ -1309,6 +1315,7 @@ export async function getUserHackathonHistory(email: string): Promise<{ hackatho
             pitchDeckUrl: sub.pitchDeckUrl || undefined,
             videoUrl: sub.videoUrl || undefined,
             gammaUrl: sub.gammaUrl || undefined,
+            buildLogUrl: (sub as { buildLogUrl?: string | null }).buildLogUrl || undefined,
             techStack: (sub.techStack as string[]) || [],
             authorName: row.name,
             createdAt: sub.createdAt.toISOString(),

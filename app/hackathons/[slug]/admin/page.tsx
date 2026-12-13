@@ -89,6 +89,7 @@ export default async function HackathonAdminPage({ params, searchParams }: Admin
       demoUrl: sub.demoUrl,
       videoUrl: sub.videoUrl,
       pitchDeckUrl: sub.pitchDeckUrl || sub.gammaUrl,
+      buildLogUrl: sub.buildLogUrl,
       trackId: sub.trackId,
       teamName: sub.teamName || owner?.teamName,
       createdAt: sub.createdAt,

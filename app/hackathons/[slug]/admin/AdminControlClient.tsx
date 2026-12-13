@@ -41,6 +41,7 @@ export type AdminProjectRow = {
   demoUrl?: string;
   videoUrl?: string;
   pitchDeckUrl?: string;
+  buildLogUrl?: string;
   trackId?: string;
   teamName?: string;
   createdAt: string;
@@ -103,10 +104,10 @@ export function AdminControlClient({
 
   function downloadProjectsCsv() {
     const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-    const head = ["Project", "Track", "Submitter", "Email", "Squad", "Squad emails", "Ticket", "Repo", "Demo", "Video", "Deck", "Submitted", "Linked to registration"];
+    const head = ["Project", "Track", "Submitter", "Email", "Squad", "Squad emails", "Ticket", "Repo", "Demo", "Video", "Deck", "Build log", "Submitted", "Linked to registration"];
     const rows = projects.map((pr) => [
       pr.title, pr.trackId, pr.submitterName, pr.email, pr.teamName, pr.memberEmails.join("; "), pr.ticketNumber,
-      pr.repoUrl, pr.demoUrl, pr.videoUrl, pr.pitchDeckUrl, pr.createdAt, pr.linked ? "yes" : "NO",
+      pr.repoUrl, pr.demoUrl, pr.videoUrl, pr.pitchDeckUrl, pr.buildLogUrl, pr.createdAt, pr.linked ? "yes" : "NO",
     ]);
     const csv = [head, ...rows].map((r) => r.map(esc).join(",")).join("\n");
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
@@ -897,6 +898,11 @@ export function AdminControlClient({
                           <a href={pr.repoUrl} target="_blank" rel="noopener noreferrer" className="text-[#C6FF3D] hover:underline">Repo ↗</a>
                           {pr.demoUrl && <a href={pr.demoUrl} target="_blank" rel="noopener noreferrer" className="text-[#C6FF3D] hover:underline">Live demo ↗</a>}
                           {pr.videoUrl && <a href={pr.videoUrl} target="_blank" rel="noopener noreferrer" className="text-[#C6FF3D] hover:underline">Video ↗</a>}
+                          {pr.buildLogUrl ? (
+                            <a href={pr.buildLogUrl} target="_blank" rel="noopener noreferrer" className="text-[#C6FF3D] hover:underline">Build log ↗</a>
+                          ) : (
+                            <span className="text-amber-300">⚠ No build log</span>
+                          )}
                           {pr.pitchDeckUrl && <a href={pr.pitchDeckUrl} target="_blank" rel="noopener noreferrer" className="text-[#C6FF3D] hover:underline">Deck ↗</a>}
                         </div>
                       </td>

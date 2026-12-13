@@ -1,3 +1,4 @@
+import { normalizeBuildLogUrl } from "@/lib/build-log";
 import { NextResponse } from "next/server";
 import { submitProject, getHackathonBySlug, getAllSubmissions, getParticipantByTicket } from "@/lib/hackathons";
 import { prisma } from "@/lib/prisma";
@@ -65,8 +66,14 @@ export async function POST(
       pitchDeckUrl,
       videoUrl,
       gammaUrl,
+      buildLogUrl,
       techStack,
     } = body;
+
+    const buildLog = normalizeBuildLogUrl(buildLogUrl);
+    if (!buildLog.ok) {
+      return NextResponse.json({ error: buildLog.error }, { status: 400 });
+    }
 
     if (!ticketNumber || !title || !repoUrl) {
       return NextResponse.json(
@@ -121,6 +128,7 @@ export async function POST(
       pitchDeckUrl,
       videoUrl,
       gammaUrl,
+      buildLogUrl: buildLog.url,
       techStack: Array.isArray(techStack) ? techStack : [],
     });
 

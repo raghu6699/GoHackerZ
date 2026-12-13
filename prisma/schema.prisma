@@ -326,6 +326,7 @@ model HackathonSubmission {
   pitchDeckUrl  String?
   videoUrl      String?
   gammaUrl      String?
+  buildLogUrl   String?
   techStack     String[] @default([])
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
