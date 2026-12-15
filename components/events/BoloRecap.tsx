@@ -123,6 +123,66 @@ export function BoloPhotoStrip({ names, offset = 0 }: { names: (keyof typeof SHO
   );
 }
 
+/** Newspaper coverage, 15 December 2026. Clippings are cropped from each paper's e-paper edition. */
+const PRESS: { paper: string; edition: string; headline: string; src: string; w: number; h: number; href: string; lang: string }[] = [
+  {
+    paper: "The Hans India",
+    edition: "Kurnool · City/Region, page 3",
+    headline: "Kurnool students explore AI-powered app development at ‘Bolo & Build’ hackathon",
+    src: `${P}/press/hans-india.jpg`, w: 1265, h: 875, href: "https://epaper.thehansindia.com", lang: "en",
+  },
+  {
+    paper: "The New Indian Express",
+    edition: "Rayalaseema · page 2, Express Read",
+    headline: "Students build AI-powered apps at Kurnool hackathon",
+    src: `${P}/press/new-indian-express.jpg`, w: 1117, h: 1667, href: "https://www.newindianexpress.com/epaper", lang: "en",
+  },
+  {
+    paper: "Sakshi",
+    edition: "Kurnool District · page 8",
+    headline: "మాటే యాప్ మంత్రమై..",
+    src: `${P}/press/sakshi.jpg`, w: 845, h: 990, href: "https://epaper.sakshi.com", lang: "te",
+  },
+  {
+    paper: "Andhra Jyothy",
+    edition: "Kurnool · page 8",
+    headline: "జి.పుల్లయ్య కళాశాలలో హ్యాక్‌థాన్",
+    src: `${P}/press/andhra-jyothy.jpg`, w: 570, h: 710, href: "https://epaper.andhrajyothy.com", lang: "te",
+  },
+  {
+    paper: "Telugu daily",
+    edition: "Kurnool Education · News Today",
+    headline: "మాటలతోనే యాప్‌ల తయారీ..!",
+    src: `${P}/press/telugu-daily.jpg`, w: 958, h: 893, href: "", lang: "te",
+  },
+];
+
+/** A newspaper cutting taped to the wall, with the paper's name as its caption. */
+function ClipFigure({ p, tilt, className = "", sizes }: { p: (typeof PRESS)[number]; tilt: number; className?: string; sizes: string }) {
+  return (
+    <figure className={`relative ${TILTS[tilt % TILTS.length]} rounded-sm bg-[#F4EFE1] p-3 pb-2 shadow-[0_18px_40px_rgba(0,0,0,0.45)] ${className}`}>
+      <span aria-hidden className="absolute -top-3 left-1/2 h-6 w-24 -translate-x-1/2 -rotate-2 bg-[#C6FF3D]/70 shadow-sm" />
+      <a href={p.src} target="_blank" rel="noopener noreferrer" className="block">
+        <Image src={p.src} alt={`${p.paper} clipping: ${p.headline}`} width={p.w} height={p.h} sizes={sizes} className="h-auto w-full mix-blend-multiply" />
+      </a>
+      <figcaption className="px-1 pb-1 pt-3 text-center font-mono text-xs font-bold italic text-[#1A1440]">
+        {p.paper}
+        <span className="block pt-0.5 text-[11px] font-normal not-italic opacity-70">
+          {p.edition}
+          {p.href && (
+            <>
+              {" · "}
+              <a href={p.href} target="_blank" rel="noopener noreferrer" className="font-bold underline underline-offset-2 hover:text-[#4B2FD0]">
+                e-paper
+              </a>
+            </>
+          )}
+        </span>
+      </figcaption>
+    </figure>
+  );
+}
+
 /** The wall order mixes wide and tall shots so the columns stay uneven and lively. */
 // Four tall shots on the first row, the wider ones on the second, so the rows stay even.
 const WALL: (keyof typeof SHOTS)[] = ["snackRun", "wisprTeam", "rohith", "pitchEcho", "innovexa", "voicePrompt", "snackTable", "moment"];
@@ -183,6 +243,46 @@ export function BoloRecap() {
             <Print key={n} s={SHOTS[n]} tilt={i} />
           ))}
         </div>
+      </section>
+
+      <section id="press" className="mx-auto max-w-6xl px-4 sm:px-6 pb-24 space-y-10">
+        <div className="space-y-3">
+          <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-[#C6FF3D]">15 December 2026 · the morning after</p>
+          <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-white">In the press</h2>
+          <p className="max-w-2xl text-base text-[#D4CEF5]">
+            Newspapers covered the first Bolo &amp; Build the next morning, in English and Telugu. Tap a clipping to read it full size.
+          </p>
+          <p aria-label="Newspapers" className="flex flex-wrap gap-x-3 gap-y-1 pt-1 font-mono text-xs font-bold uppercase tracking-wider text-white/70">
+            {PRESS.map((p, i) => (
+              <span key={p.paper}>
+                {i > 0 && <span aria-hidden className="mr-3 text-[#C6FF3D]">✦</span>}
+                {p.paper}
+              </span>
+            ))}
+          </p>
+        </div>
+
+        {/* The lead story: big and readable, with the line that made it. */}
+        <div className="grid items-center gap-8 lg:grid-cols-5">
+          <ClipFigure p={PRESS[0]} tilt={1} className="lg:col-span-3" sizes="(max-width: 1024px) 100vw, 640px" />
+          <div className="space-y-4 lg:col-span-2">
+            <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-[#FFB44D]">Why it matters</p>
+            <p className="text-2xl font-black leading-snug text-white sm:text-3xl">
+              It began with a smart walking stick for his sister, built as a student in this same college.
+            </p>
+            <p className="text-sm leading-relaxed text-[#D4CEF5]">
+              Three years after leaving, Uday was back at GPCET as a co-founder of RepoRally, with 128 students building apps by voice.
+            </p>
+          </div>
+        </div>
+
+        <ul className="grid gap-x-8 gap-y-12 pt-4 sm:grid-cols-2 lg:grid-cols-4">
+          {PRESS.slice(1).map((p, i) => (
+            <li key={p.paper}>
+              <ClipFigure p={p} tilt={i + 2} sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 300px" />
+            </li>
+          ))}
+        </ul>
       </section>
     </>
   );
