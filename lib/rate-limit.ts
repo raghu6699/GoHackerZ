@@ -113,3 +113,39 @@ export function getClientIp(req: { headers: Headers }): string {
 
   return "unknown";
 }
+
+/** Routes that send email or accept anonymous posts stay tight per address. */
+const SPAM_PRONE = /^\/api\/(auth\/(forgot-password|send-confirmation)|newsletter|guestbook|hackathons\/host-proposal)/;
+const SESSION_COOKIE = /^sb-.+-auth-token(\.\d+)?$/;
+
+/** Short non-cryptographic hash, so tokens never become map keys or log lines. */
+function hash(value: string): string {
+  let h = 2166136261;
+  for (let i = 0; i < value.length; i++) h = Math.imul(h ^ value.charCodeAt(i), 16777619);
+  return (h >>> 0).toString(36);
+}
+
+/**
+ * Limit for a write request. A whole college can share one public IP, so
+ * signed-in people are limited one by one, with only a high ceiling per address
+ * (which also stops someone minting fake cookies to get fresh buckets).
+ */
+export function checkWriteLimit(
+  req: { headers: Headers; cookies: { getAll(): { name: string; value: string }[] } },
+  pathname: string,
+  now: number = Date.now()
+): RateLimitResult {
+  const ip = getClientIp(req);
+  if (SPAM_PRONE.test(pathname)) return checkRateLimit(`mail:${ip}`, 30, 60_000, now);
+
+  const session = req.cookies
+    .getAll()
+    .filter((c) => SESSION_COOKIE.test(c.name))
+    .map((c) => c.value)
+    .join("");
+  if (!session) return checkRateLimit(`anon:${ip}`, 300, 60_000, now);
+
+  const ceiling = checkRateLimit(`ip:${ip}`, 3000, 60_000, now);
+  if (!ceiling.ok) return ceiling;
+  return checkRateLimit(`user:${hash(session)}`, 40, 60_000, now);
+}

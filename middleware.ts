@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest, type NextFetchEvent } from "next/server";
 import { detectBot, visitKey } from "@/lib/ai-bots";
-import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { checkWriteLimit, getClientIp } from "@/lib/rate-limit";
 import { logger } from "@/lib/logger";
 
 /**
@@ -32,13 +32,13 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
     }
   }
 
-  // Rate limit write traffic to the API: 30 mutations/min per IP.
+  // Rate limit write traffic to the API, per signed-in person where possible.
   if (
     !["GET", "HEAD", "OPTIONS"].includes(request.method) &&
     pathname.startsWith("/api/") &&
     pathname !== "/api/ai-visit"
   ) {
-    const rl = checkRateLimit(`api:${getClientIp(request)}`, 30, 60_000);
+    const rl = checkWriteLimit(request, pathname);
     if (!rl.ok) {
       logger.warn("ratelimit.blocked", {
         ip: getClientIp(request),
