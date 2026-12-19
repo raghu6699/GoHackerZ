@@ -14,13 +14,13 @@ export const metadata: Metadata = {
     template: "%s — RepoRally",
   },
   description:
-    "Honest engineering essays, architecture teardowns, and build logs from the engineers who actually ship. No sludge, no listicles.",
+    "Honest engineering blogs, articles and architecture teardowns from the engineers who actually ship. Contribute to open source. No sludge, no listicles.",
   keywords: [
     "RepoRally",
     "Repo Rally",
     "software engineering",
     "developer platform",
-    "engineering essays",
+    "engineering blogs",
     "system architecture",
     "code teardowns",
     "programming platform",
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "RepoRally — Software Engineering & Developer Publishing Platform",
     description:
-      "Honest engineering essays, architecture teardowns, and build logs from the engineers who actually ship.",
+      "Honest engineering blogs, articles and architecture teardowns from the engineers who actually ship.",
     url: SITE_URL,
     siteName: "RepoRally",
     locale: "en_US",
@@ -59,7 +59,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "RepoRally — Software Engineering & Developer Publishing Platform",
     description:
-      "Honest engineering essays, architecture teardowns, and build logs from the engineers who actually ship.",
+      "Honest engineering blogs, articles and architecture teardowns from the engineers who actually ship.",
     images: [`${SITE_URL}/og-image.png`],
   },
 };
@@ -82,7 +82,7 @@ const rootJsonLd = [
     url: SITE_URL,
     logo: `${SITE_URL}/logo/header-logo.png`,
     description:
-      "RepoRally is a free publishing platform and hackathon home for software builders: engineering essays, build logs and community hackathons such as Bolo & Build.",
+      "RepoRally is a free publishing platform and hackathon home for software builders: engineering blogs, articles and community hackathons such as Bolo & Build.",
     foundingLocation: "Hyderabad, India",
     ...(SOCIAL_LINKS.length ? { sameAs: SOCIAL_LINKS } : {}),
     areaServed: "Worldwide",

@@ -44,7 +44,7 @@ function formatMetaTitle(rawTitle: string): string {
 
 function formatMetaDescription(rawDek: string): string {
   const clean = (rawDek || "").trim().replace(/\s+/g, " ");
-  if (!clean) return "Honest engineering essays and build logs on RepoRally.";
+  if (!clean) return "Honest engineering blogs and articles on RepoRally.";
   if (clean.length <= 120) return clean;
   return `${clean.slice(0, 117).replace(/\s+\S*$/, "")}…`;
 }

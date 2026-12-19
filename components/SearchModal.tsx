@@ -56,7 +56,7 @@ export function SearchModal({
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search essays, topics, build logs... (press Enter)"
+            placeholder="Search blogs, articles, topics... (press Enter)"
             className="flex-1 bg-transparent text-ink text-[16px] font-medium outline-none placeholder:text-subtle"
           />
           <button

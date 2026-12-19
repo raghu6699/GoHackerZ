@@ -391,7 +391,7 @@ export default async function HomePage({
         <section className="mt-12 rounded-2xl border-2 border-ink bg-card p-5 sm:p-7">
           <h2 className="text-[24px] font-bold tracking-tight">What is RepoRally?</h2>
           <p className="mt-2 leading-relaxed text-muted">
-            RepoRally is a free publishing platform and hackathon home for software builders. Developers publish engineering essays and build logs here, and join community hackathons such as{" "}
+            RepoRally is a free publishing platform and hackathon home for software builders. Developers publish engineering blogs and articles here, and join community hackathons such as{" "}
             <Link href="/hackathons/bolo-and-build" className="font-bold text-purple underline underline-offset-2">Bolo &amp; Build</Link>
             , a one-day voice-only hackathon in Kurnool and online on 13 December 2026.
           </p>
