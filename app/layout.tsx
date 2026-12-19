@@ -83,7 +83,6 @@ const rootJsonLd = [
     logo: `${SITE_URL}/logo/header-logo.png`,
     description:
       "RepoRally is a free publishing platform and hackathon home for software builders: engineering blogs, articles and community hackathons such as Bolo & Build.",
-    foundingLocation: "Hyderabad, India",
     ...(SOCIAL_LINKS.length ? { sameAs: SOCIAL_LINKS } : {}),
     areaServed: "Worldwide",
     contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: "hi@loratechsolutions.com", url: `${SITE_URL}/contact` },

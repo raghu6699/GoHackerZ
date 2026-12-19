@@ -28,7 +28,7 @@ export const SITE_FAQS: Faq[] = [
   },
   {
     q: "Who runs RepoRally?",
-    a: "RepoRally is built and run by Lora Tech Solutions in Hyderabad, India. Contact hi@loratechsolutions.com for pitches, partnerships and corrections.",
+    a: "RepoRally is built and run by Lora Tech Solutions, and it serves software builders worldwide. Contact hi@loratechsolutions.com for pitches, partnerships and corrections.",
   },
 ];
 

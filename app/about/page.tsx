@@ -4,7 +4,7 @@ import { SITE_FAQS } from "@/lib/seo-faqs";
 
 export const metadata: Metadata = {
   title: "About",
-  description: "RepoRally is a free publishing platform and hackathon home for software builders, run from Hyderabad, India. Learn who we are and why we publish engineering writing.",
+  description: "RepoRally is a free, global publishing platform and hackathon home for software builders. Learn who we are and why we publish engineering writing.",
   alternates: { canonical: "/about" },
 };
 
@@ -18,7 +18,7 @@ export default function AboutPage() {
         </h1>
 
         <p className="mt-6 text-lg font-semibold leading-relaxed text-ink">
-          RepoRally is a free publishing platform and hackathon home for software builders, run from Hyderabad, India. Developers publish engineering blogs and articles, contribute to open source, and join community hackathons like Bolo &amp; Build.
+          RepoRally is a free, global publishing platform and hackathon home for software builders. Developers publish engineering blogs and articles, contribute to open source, and join community hackathons like Bolo &amp; Build.
         </p>
         <p className="mt-4 text-lg leading-relaxed text-muted">
           We are a publication for engineers who are tired of hype cycles and polished-but-useless product writing. We favor durable lessons: architecture trade-offs, incident reports, tuning work, AI systems, and the daily realities of building software at scale.
