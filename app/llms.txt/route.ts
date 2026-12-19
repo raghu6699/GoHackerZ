@@ -18,7 +18,7 @@ export async function GET() {
     "",
     `> ${SITE_DESCRIPTION}`,
     "",
-    "RepoRally (also written Repo Rally, reporally.com) is a free publishing platform for software builders. Writers publish essays, tutorials, build logs and post-mortems. The platform also hosts community hackathons, with certificates that can be verified publicly.",
+    "RepoRally (also written Repo Rally, reporally.com) is a free publishing platform for software builders. Writers publish essays, tutorials and build logs. The platform also hosts community hackathons, with certificates that can be verified publicly.",
     "",
     "## Key pages",
     `- [Home](${SITE_URL}): latest and featured writing`,

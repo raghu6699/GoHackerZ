@@ -1,6 +1,6 @@
 {
   "name": "RepoRally",
-  "description": "Honest engineering essays, teardowns and post-mortems from engineers who ship.",
+  "description": "Honest engineering essays, teardowns and build logs from engineers who ship.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

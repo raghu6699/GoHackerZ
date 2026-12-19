@@ -18,7 +18,7 @@ export async function GET() {
   <channel>
     <title>RepoRally — Where builders actually write</title>
     <link>${SITE_URL}</link>
-    <description>Honest engineering essays, teardowns and post-mortems.</description>
+    <description>Honest engineering essays, teardowns and build logs.</description>
     <language>en</language>
   </channel>
 </rss>`;
@@ -54,7 +54,7 @@ export async function GET() {
   <channel>
     <title>RepoRally — Where builders actually write</title>
     <link>${SITE_URL}</link>
-    <description>Honest engineering essays, teardowns and post-mortems.</description>
+    <description>Honest engineering essays, teardowns and build logs.</description>
     <language>en</language>
 ${items}
   </channel>

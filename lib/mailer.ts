@@ -192,7 +192,7 @@ export function confirmEmail(to: string, token: string): EmailMessage {
     subject: "Confirm your RepoRally subscription",
     html: shell(
       "One click and you're in",
-      `<p>Confirm your subscription to get the best engineering essays, teardowns and post-mortems.</p>
+      `<p>Confirm your subscription to get the best engineering essays, teardowns and build logs.</p>
        <p><a href="${url}" style="display:inline-block;background:#7c5cff;color:#fff;padding:10px 18px;border-radius:10px;text-decoration:none;font-weight:700">Confirm subscription</a></p>
        <p style="font-size:12px;color:#8b84ad">Or paste this link: ${url}</p>`
     ),

@@ -36,7 +36,7 @@ export default async function WritePage({
           <section className="rounded-3xl border-2 border-ink bg-card p-6">
             <h2 className="text-2xl font-bold">What we publish</h2>
             <ul className="mt-4 space-y-3 text-muted">
-              <li>• Postmortems and incident write-ups with real trade-offs.</li>
+              <li>• Incident write-ups with real trade-offs.</li>
               <li>• Architecture essays about monoliths, distributed systems, and refactors.</li>
               <li>• Databases, performance tuning, and observability stories worth sharing.</li>
               <li>• AI engineering and tool-making from people shipping in the real world.</li>

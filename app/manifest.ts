@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "RepoRally — Engineering Publishing Platform",
     short_name: "RepoRally",
     description:
-      "Honest software engineering essays, architecture teardowns, and post-mortems from real builders.",
+      "Honest software engineering essays, architecture teardowns, and build logs from real builders.",
     start_url: "/",
     display: "standalone",
     background_color: "#0C081A",
