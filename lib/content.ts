@@ -68,7 +68,8 @@ function inlineToHtml(s: string): string {
         case "link":
           return `<a href="${escapeHtml(tok.href)}">${escapeHtml(tok.v)}</a>`;
         case "footref":
-          return `<sup><a href="#fn-${escapeHtml(tok.id)}">[${escapeHtml(tok.id)}]</a></sup>`;
+          // Plain `[^id]` in the editor, so that saving writes it back unchanged.
+          return escapeHtml(`[^${tok.id}]`);
         default:
           return escapeHtml(tok.v);
       }

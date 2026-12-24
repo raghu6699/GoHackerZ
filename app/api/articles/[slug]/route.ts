@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { parseBlocks } from "@/lib/content";
 import { getCurrentDbUser } from "@/lib/profile";
 import { prisma } from "@/lib/prisma";
 import { revalidateArticlePaths } from "@/lib/revalidate";
@@ -34,6 +35,7 @@ export async function PATCH(
 
   let body: {
     title?: string; dek?: string; content?: unknown;
+    body?: string; draft?: boolean;
     coverImage?: string | null; seoTitle?: string | null; seoDescription?: string | null;
     scheduledAt?: string | null; readingTime?: number;
   };
@@ -53,6 +55,14 @@ export async function PATCH(
   }
   if (body.dek !== undefined) data.dek = body.dek?.trim() || null;
   if (body.content !== undefined) data.content = body.content;
+  // The editor sends the article text as `body`, the same as POST.
+  if (typeof body.body === "string") {
+    const text = body.body.trim();
+    if (!text && body.draft === false) {
+      return NextResponse.json({ error: "Body is required." }, { status: 400 });
+    }
+    data.content = parseBlocks(text);
+  }
   if (body.coverImage !== undefined) data.coverImage = body.coverImage || null;
   if (body.seoTitle !== undefined) data.seoTitle = body.seoTitle?.trim() || null;
   if (body.seoDescription !== undefined) data.seoDescription = body.seoDescription?.trim() || null;
