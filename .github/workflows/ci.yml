@@ -42,6 +42,10 @@ jobs:
       - name: Apply migrations
         run: npx prisma migrate deploy
 
+      # RouteContext and friends are generated, so they have to exist before tsc.
+      - name: Generate route types
+        run: npx next typegen
+
       - name: Typecheck
         run: npx tsc --noEmit
 
