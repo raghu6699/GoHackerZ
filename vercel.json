@@ -4,6 +4,10 @@
     {
       "path": "/api/cron/analytics-rollup",
       "schedule": "10 0 * * *"
+    },
+    {
+      "path": "/api/cron/moderate",
+      "schedule": "40 0 * * *"
     }
   ],
   "regions": [

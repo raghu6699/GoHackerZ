@@ -50,7 +50,7 @@ function Inline({
                 key={i}
                 href={tok.href}
                 target="_blank"
-                rel="noopener noreferrer"
+                rel="nofollow ugc noopener noreferrer"
                 className="text-purple underline decoration-2 underline-offset-2 hover:text-pink transition-colors"
               >
                 {tok.v}

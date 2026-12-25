@@ -93,6 +93,7 @@ model Article {
   reviewComments ReviewComment[] @relation("articleReviews")
   events         ArticleEvent[]
   dailyStats     ArticleDailyStat[]
+  moderation     ArticleModeration?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -100,6 +101,22 @@ model Article {
   @@index([status, publishedAt(sort: Desc)])
   @@index([topicId])
   @@index([authorId])
+}
+
+/// Latest verdict from the moderation agent (lib/moderation.ts), one per article.
+model ArticleModeration {
+  articleId    String    @id
+  contentHash  String
+  verdict      String // "clear" | "ai" | "off_topic"
+  aiLikelihood Int // 0-100
+  relevance    String // "yes" | "unsure" | "no"
+  promotional  Boolean
+  reason       String
+  checkedAt    DateTime  @default(now())
+  removedAt    DateTime?
+  restoredAt   DateTime? // an editor overruled the agent for this exact content
+
+  article Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
 }
 
 model Reaction {

@@ -4,10 +4,14 @@ import { revalidateArticlePaths } from "@/lib/revalidate";
 import { getCurrentDbUser } from "@/lib/profile";
 import { prisma } from "@/lib/prisma";
 import { parseBlocks } from "@/lib/content";
+import { canPublishWithoutReview } from "@/lib/trust";
+import { moderateLater } from "@/lib/moderation";
 import type { Block } from "@/lib/data";
 
 import { pingIndexNow } from "@/lib/indexnow";
 import { topics } from "@/lib/data";
+
+export const maxDuration = 60;
 
 /**
  * POST /api/articles — publish a new article for the signed-in user.
@@ -129,10 +133,7 @@ export async function POST(req: Request) {
       });
     }
 
-    const autoPublish =
-      dbAuthor.role === "EDITOR" ||
-      dbAuthor.role === "ADMIN" ||
-      dbAuthor.trustLevel >= 3;
+    const autoPublish = canPublishWithoutReview(dbAuthor);
 
     const article = await prisma.article.create({
       data: {
@@ -159,6 +160,7 @@ export async function POST(req: Request) {
       },
     });
 
+    if (!isDraft) moderateLater(article.id);
     revalidateArticlePaths(article.slug, topic.slug, dbAuthor.username);
     if (article.status === "PUBLISHED" && (!scheduledAt || scheduledAt <= new Date())) {
       pingIndexNow([`/article/${article.slug}`, `/writer/${dbAuthor.username}`, "/read", "/sitemap.xml"]);

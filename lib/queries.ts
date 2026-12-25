@@ -68,6 +68,7 @@ function mapTopic(t: {
 function mapArticle(a: any): Article {
   return {
     slug: a.slug,
+    status: a.status,
     title: a.title,
     dek: a.dek ?? "",
     authorUsername: a.author?.username ?? "",

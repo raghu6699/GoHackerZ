@@ -2,10 +2,14 @@ import { NextResponse } from "next/server";
 import { getCurrentDbUser } from "@/lib/profile";
 import { prisma } from "@/lib/prisma";
 import { revalidateArticlePaths } from "@/lib/revalidate";
+import { canPublishWithoutReview } from "@/lib/trust";
+import { moderateLater } from "@/lib/moderation";
+
+export const maxDuration = 60;
 
 /**
  * POST /api/articles/[slug]/submit — move a draft through the pipeline.
- * Trust-based auto-publish: EDITOR/ADMIN or trustLevel >= 2 publishes
+ * Trust-based auto-publish: EDITOR/ADMIN or trustLevel >= 3 publishes
  * instantly; everyone else lands in the review queue (status SUBMITTED).
  */
 export async function POST(
@@ -38,14 +42,14 @@ export async function POST(
     return NextResponse.json({ error: "Already published." }, { status: 400 });
   }
 
-  const autoPublish = true;
+  const autoPublish = canPublishWithoutReview(user);
 
   const isScheduledInFuture = article.scheduledAt && article.scheduledAt > new Date();
-  const targetPublishedAt = isScheduledInFuture
-    ? article.scheduledAt
-    : autoPublish
-      ? new Date()
-      : null;
+  const targetPublishedAt = !autoPublish
+    ? null
+    : isScheduledInFuture
+      ? article.scheduledAt
+      : new Date();
 
   const updated = await prisma.article.update({
     where: { id: article.id },
@@ -56,6 +60,7 @@ export async function POST(
     },
   });
 
+  moderateLater(article.id);
   revalidateArticlePaths(slug, article.topic?.slug, article.author?.username);
 
   return NextResponse.json({

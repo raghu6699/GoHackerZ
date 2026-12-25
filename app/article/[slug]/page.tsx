@@ -57,6 +57,9 @@ export async function generateMetadata({
   const { slug } = await params;
   const article = await getArticle(slug);
   if (!article) return { title: "Not found — RepoRally" };
+  if (article.status !== "PUBLISHED") {
+    return { title: "Unpublished — RepoRally", robots: { index: false, follow: false } };
+  }
 
   const ogImageUrl = `${SITE_URL}/api/og/cover?slug=${encodeURIComponent(article.slug)}`;
 
@@ -119,6 +122,10 @@ export default async function ArticlePage({
         currentUser.role === "ADMIN" ||
         currentUser.role === "EDITOR")
   );
+  // Drafts and posts awaiting review are only for their author and the editors.
+  const isPublished = article.status === "PUBLISHED";
+  if (!isPublished && !isOwner) notFound();
+
   const related = (await getArticlesByTopic(topic.slug))
     .filter((a) => a.slug !== article.slug)
     .slice(0, 3);
@@ -182,7 +189,7 @@ export default async function ArticlePage({
     <article className="wrap max-w-[1240px] pt-8 pb-12">
       <ReadingProgress />
       {showToc && <FloatingToc headings={headings} />}
-      <ViewPing slug={article.slug} />
+      {isPublished && <ViewPing slug={article.slug} />}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

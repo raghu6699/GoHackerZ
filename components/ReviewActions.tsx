@@ -21,6 +21,7 @@ export function ReviewActions({ slug }: { slug: string }) {
         router.refresh();
       } else {
         alert((await res.json()).error ?? "Failed");
+        router.refresh(); // the agent may have just rejected it
       }
     } finally {
       setBusy(false);

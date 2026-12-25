@@ -6,6 +6,7 @@
  * 3. Local Console Inspector (when keys are unset)
  */
 
+import { escapeHtml } from "@/lib/content";
 import { SITE_URL } from "@/lib/site";
 
 // Replies to any email we send go to the real inbox; the From address is send-only.
@@ -232,10 +233,10 @@ export function articleRejectedEmail(to: string, title: string, feedback: string
     subject: `Editorial update on "${title}"`,
     html: shell(
       "Editorial review notes",
-      `<p>Thank you for submitting <strong>"${title}"</strong> to RepoRally.</p>
+      `<p>Thank you for submitting <strong>"${escapeHtml(title)}"</strong> to RepoRally.</p>
        <p>Our editorial team reviewed your post and has suggested some updates before it can be published:</p>
        <blockquote style="border-left:4px solid #ff7b9c;padding-left:12px;margin:16px 0;color:#333;background:#fff5f7;padding-top:8px;padding-bottom:8px">
-         ${feedback}
+         ${escapeHtml(feedback)}
        </blockquote>
        <p>You can update your draft anytime in your writer workspace and resubmit for review.</p>`
     ),

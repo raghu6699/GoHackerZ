@@ -2,6 +2,10 @@ import { NextResponse } from "next/server";
 import { getCurrentDbUser } from "@/lib/profile";
 import { prisma } from "@/lib/prisma";
 import { revalidateArticlePaths } from "@/lib/revalidate";
+import { deleteArticleCompletely } from "@/lib/delete-article";
+import { moderateLater } from "@/lib/moderation";
+
+export const maxDuration = 60;
 
 /**
  * PATCH /api/articles/[slug] — update your own article
@@ -71,11 +75,12 @@ export async function PATCH(
   if (typeof body.readingTime === "number") data.readingTime = body.readingTime;
 
   await prisma.article.update({ where: { id: existing.id }, data });
+  moderateLater(existing.id); // an edit can turn an approved post into spam
   revalidateArticlePaths(slug, existing.topic?.slug, existing.author?.username);
   return NextResponse.json({ ok: true });
 }
 
-/** DELETE /api/articles/[slug] — delete your own article. */
+/** DELETE /api/articles/[slug] — authors delete their own; editors and admins delete any. */
 export async function DELETE(
   _req: Request,
   { params }: { params: Promise<{ slug: string }> }) {
@@ -85,15 +90,23 @@ export async function DELETE(
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const existing = await prisma.article.findUnique({
-    where: { slug: (await params).slug },
-    select: { authorId: true },
+    where: { slug },
+    select: {
+      id: true,
+      authorId: true,
+      topic: { select: { slug: true } },
+      author: { select: { username: true } },
+    },
   });
   if (!existing) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
-  if (existing.authorId !== user.id) {
+  const isEditor = user.role === "EDITOR" || user.role === "ADMIN";
+  if (existing.authorId !== user.id && !isEditor) {
     return NextResponse.json({ error: "Not your article." }, { status: 403 });
   }
-  await prisma.article.delete({ where: { slug: (await params).slug } });
+
+  await deleteArticleCompletely(existing.id);
+  revalidateArticlePaths(slug, existing.topic?.slug, existing.author?.username);
   return NextResponse.json({ ok: true });
 }

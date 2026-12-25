@@ -63,6 +63,7 @@ export interface Article {
   seoTitle?: string | null;
   seoDescription?: string | null;
   scheduledAt?: string | null;
+  status?: string;
 }
 
 // ── Production Topic Categories ────────────────────────────────

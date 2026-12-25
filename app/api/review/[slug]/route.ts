@@ -4,10 +4,14 @@ import { prisma } from "@/lib/prisma";
 import { sendEmail, articleApprovedEmail, articleRejectedEmail } from "@/lib/mailer";
 import { pingIndexNow } from "@/lib/indexnow";
 import { revalidateArticlePaths } from "@/lib/revalidate";
+import { isModerationConfigured, moderateArticle } from "@/lib/moderation";
+
+export const maxDuration = 60;
 
 /**
  * POST /api/review/[slug] — editor decision on a submitted article.
  * Body: { action: "approve" } | { action: "reject", feedback: string }
+ *     | { action: "restore" } — bring back a post the moderation agent took down
  */
 export async function POST(
   req: Request,
@@ -33,11 +37,27 @@ export async function POST(
 
   const article = await prisma.article.findUnique({
     where: { slug },
-    select: { id: true, title: true, status: true, scheduledAt: true, author: { select: { email: true } } },
+    select: { id: true, title: true, status: true, scheduledAt: true, publishedAt: true, author: { select: { email: true } } },
   });
   if (!article) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
+  if (body.action === "restore") {
+    const moderation = await prisma.articleModeration.findUnique({ where: { articleId: article.id } });
+    if (article.status !== "REJECTED" || !moderation?.removedAt) {
+      return NextResponse.json({ error: "This post was not taken down by the agent." }, { status: 400 });
+    }
+    await prisma.$transaction([
+      prisma.articleModeration.update({ where: { articleId: article.id }, data: { restoredAt: new Date() } }),
+      prisma.article.update({
+        where: { id: article.id },
+        data: { status: "PUBLISHED", publishedAt: article.publishedAt ?? new Date(), rejectionFeedback: null },
+      }),
+    ]);
+    revalidateArticlePaths(slug);
+    return NextResponse.json({ ok: true, status: "PUBLISHED" });
+  }
+
   if (article.status !== "SUBMITTED") {
     return NextResponse.json(
       { error: "Article is not awaiting review." },
@@ -46,6 +66,17 @@ export async function POST(
   }
 
   if (body.action === "approve") {
+    if (isModerationConfigured()) {
+      try {
+        const { verdict, reason } = await moderateArticle(article.id);
+        if (verdict === "ai" || verdict === "off_topic") {
+          return NextResponse.json({ error: `Not approved: ${reason}` }, { status: 409 });
+        }
+      } catch (e) {
+        console.error("[review] moderation check failed:", e);
+        return NextResponse.json({ error: "The automatic check failed. Please try again." }, { status: 503 });
+      }
+    }
     const targetPublishedAt = article.scheduledAt ?? new Date();
     await prisma.article.update({
       where: { id: article.id },
