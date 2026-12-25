@@ -5,6 +5,7 @@ import { sendEmail, articleApprovedEmail, articleRejectedEmail } from "@/lib/mai
 import { pingIndexNow } from "@/lib/indexnow";
 import { revalidateArticlePaths } from "@/lib/revalidate";
 import { isModerationConfigured, moderateArticle } from "@/lib/moderation";
+import { isFlagOnly } from "@/lib/moderation-mode";
 
 export const maxDuration = 60;
 
@@ -12,6 +13,7 @@ export const maxDuration = 60;
  * POST /api/review/[slug] — editor decision on a submitted article.
  * Body: { action: "approve" } | { action: "reject", feedback: string }
  *     | { action: "restore" } — bring back a post the moderation agent took down
+ *     | { action: "keep" } — dismiss a flag on a post that is still live
  */
 export async function POST(
   req: Request,
@@ -58,6 +60,14 @@ export async function POST(
     return NextResponse.json({ ok: true, status: "PUBLISHED" });
   }
 
+  if (body.action === "keep") {
+    if (article.status !== "PUBLISHED") {
+      return NextResponse.json({ error: "This post is not live." }, { status: 400 });
+    }
+    await prisma.articleModeration.updateMany({ where: { articleId: article.id }, data: { restoredAt: new Date() } });
+    return NextResponse.json({ ok: true, status: "PUBLISHED" });
+  }
+
   if (article.status !== "SUBMITTED") {
     return NextResponse.json(
       { error: "Article is not awaiting review." },
@@ -66,7 +76,8 @@ export async function POST(
   }
 
   if (body.action === "approve") {
-    if (isModerationConfigured()) {
+    // A free model only advises, so it cannot stop an editor approving.
+    if (isModerationConfigured() && !isFlagOnly()) {
       try {
         const { verdict, reason } = await moderateArticle(article.id);
         if (verdict === "ai" || verdict === "off_topic") {

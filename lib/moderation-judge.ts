@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { topics } from "@/lib/data";
+import { isFlagOnly } from "@/lib/moderation-mode";
 
 export type Judgement = {
   aiLikelihood: number;
@@ -9,6 +10,7 @@ export type Judgement = {
 };
 
 const MODEL = "claude-opus-5-6";
+const FREE_MODEL = "z-ai/glm-5.3:free";
 
 const SYSTEM = `You moderate RepoRally, a publishing site for people who build software. Judge one submitted post.
 
@@ -39,8 +41,13 @@ const SCHEMA = {
 
 let client: Anthropic | undefined;
 
-/** Ask Claude about one post. Throws when no trustworthy answer came back. */
+/** Ask the model about one post. Throws when no trustworthy answer came back. */
 export async function judgePost(post: { topic: string; text: string }): Promise<Judgement> {
+  const question = JSON.stringify({ filedUnder: post.topic, post: post.text });
+  return checked(isFlagOnly() ? await askOpenRouter(question) : await askClaude(question));
+}
+
+async function askClaude(question: string): Promise<string> {
   client ??= new Anthropic({ timeout: 40_000, maxRetries: 1 });
   const res = await client.beta.messages.create({
     model: MODEL,
@@ -50,12 +57,39 @@ export async function judgePost(post: { topic: string; text: string }): Promise<
     // Security write-ups can trip a safety refusal; let another model answer those.
     betas: ["server-side-fallback-2026-07-01"],
     fallbacks: "default",
-    messages: [{ role: "user", content: JSON.stringify({ filedUnder: post.topic, post: post.text }) }],
+    messages: [{ role: "user", content: question }],
   });
   if (res.stop_reason !== "end_turn") throw new Error(`Moderation stopped early: ${res.stop_reason}`);
 
-  const text = res.content.map((b) => (b.type === "text" ? b.text : "")).join("");
-  const out = JSON.parse(text) as Judgement;
+  return res.content.map((b) => (b.type === "text" ? b.text : "")).join("");
+}
+
+async function askOpenRouter(question: string): Promise<string> {
+  const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`, "Content-Type": "application/json" },
+    signal: AbortSignal.timeout(40_000),
+    body: JSON.stringify({
+      model: process.env.OPENROUTER_MODEL || FREE_MODEL,
+      messages: [
+        { role: "system", content: SYSTEM },
+        { role: "user", content: question },
+      ],
+      response_format: { type: "json_schema", json_schema: { name: "judgement", strict: true, schema: SCHEMA } },
+      // Skip providers that would train on posts, including ones still awaiting review.
+      provider: { require_parameters: true, data_collection: process.env.OPENROUTER_DATA_COLLECTION || "deny" },
+    }),
+  });
+  if (!res.ok) throw new Error(`OpenRouter ${res.status}: ${(await res.text()).slice(0, 300)}`);
+  const data = await res.json();
+  const choice = data.choices?.[0];
+  if (choice?.finish_reason !== "stop") throw new Error(`Moderation stopped early: ${choice?.finish_reason}`);
+  return String(choice.message?.content ?? "");
+}
+
+function checked(text: string): Judgement {
+  // Some free models wrap the object in a code fence.
+  const out = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1)) as Judgement;
   if (
     !["yes", "unsure", "no"].includes(out.relevance) ||
     typeof out.promotional !== "boolean" ||

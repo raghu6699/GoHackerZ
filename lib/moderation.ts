@@ -5,6 +5,9 @@
  * A takedown hides the post (status REJECTED) and tells the writer why. Off-topic
  * posts are deleted for good after GRACE_DAYS unless an editor restores them.
  * Anything less certain is left for a person in the review queue.
+ *
+ * With a free model (see isFlagOnly) it only records its verdict, and an editor
+ * decides what happens.
  */
 import { createHash } from "node:crypto";
 import { after } from "next/server";
@@ -14,6 +17,7 @@ import type { Block } from "@/lib/data";
 import { deleteArticleCompletely } from "@/lib/delete-article";
 import { sendEmail, articleRejectedEmail } from "@/lib/mailer";
 import { judgePost, type Judgement } from "@/lib/moderation-judge";
+import { isFlagOnly } from "@/lib/moderation-mode";
 import { revalidateArticlePaths } from "@/lib/revalidate";
 
 export const AI_REJECT_AT = 95;
@@ -26,7 +30,7 @@ export type Verdict = "clear" | "ai" | "off_topic";
 export type Outcome = { verdict: Verdict | "skipped"; reason: string };
 
 export function isModerationConfigured(): boolean {
-  return Boolean(process.env.ANTHROPIC_API_KEY);
+  return Boolean(process.env.ANTHROPIC_API_KEY) || isFlagOnly();
 }
 
 export function decide(j: Judgement): Verdict {
@@ -56,7 +60,8 @@ export async function moderateArticle(articleId: string): Promise<Outcome> {
   const text = postText(article);
   if (text.length > MAX_CHARS) return { verdict: "skipped", reason: "Too long to check automatically." };
 
-  const contentHash = hashOf(text);
+  // A free model's opinion is never reused to take a post down after switching to Claude.
+  const contentHash = isFlagOnly() ? `free:${hashOf(text)}` : hashOf(text);
   const known = article.moderation?.contentHash === contentHash ? article.moderation : null;
   let verdict: Verdict;
   let reason: string;
@@ -72,7 +77,7 @@ export async function moderateArticle(articleId: string): Promise<Outcome> {
     const row = { contentHash, verdict, ...j, checkedAt: new Date(), removedAt: null, restoredAt: null };
     await prisma.articleModeration.upsert({ where: { articleId }, create: { articleId, ...row }, update: row });
   }
-  if (verdict === "clear") return { verdict, reason };
+  if (verdict === "clear" || isFlagOnly()) return { verdict, reason };
 
   const feedback =
     verdict === "ai"
@@ -115,21 +120,24 @@ export async function sweep(budgetMs = 15_000) {
     .filter((r) => !r.moderation || r.updatedAt > r.moderation.checkedAt)
     .sort((a, b) => Number(Boolean(a.moderation)) - Number(Boolean(b.moderation)));
 
-  const result = { checked: 0, removed: 0, failed: 0, remaining: 0 };
+  const result = { checked: 0, removed: 0, flagged: 0, failed: 0, remaining: 0 };
+  let limited = false;
   const worker = async () => {
-    while (queue.length && Date.now() < stopAt) {
+    while (!limited && queue.length && Date.now() < stopAt) {
       const { id } = queue.shift()!;
       try {
         const { verdict } = await moderateArticle(id);
         result.checked++;
-        if (verdict === "ai" || verdict === "off_topic") result.removed++;
+        if (verdict === "ai" || verdict === "off_topic") result[isFlagOnly() ? "flagged" : "removed"]++;
       } catch (e) {
         result.failed++;
         console.error("[moderation] sweep check failed:", id, e);
+        limited ||= String(e).includes("OpenRouter 429"); // out of free requests: stop asking
       }
     }
   };
-  await Promise.all(Array.from({ length: 5 }, worker));
+  // Free models allow only 20 requests a minute.
+  await Promise.all(Array.from({ length: isFlagOnly() ? 2 : 5 }, worker));
   result.remaining = queue.length;
   return result;
 }
@@ -162,6 +170,7 @@ export async function getModerationNotes() {
         OR: [
           { article: { status: "SUBMITTED" } },
           { article: { status: "REJECTED" }, removedAt: { not: null }, restoredAt: null },
+          { article: { status: "PUBLISHED" }, verdict: { not: "clear" }, removedAt: null, restoredAt: null },
         ],
       },
       include: { article: { select: { slug: true, title: true, status: true } } },
@@ -170,9 +179,10 @@ export async function getModerationNotes() {
     return {
       waiting: new Map(rows.filter((r) => r.article.status === "SUBMITTED").map((r) => [r.article.slug, r])),
       removed: rows.filter((r) => r.article.status === "REJECTED"),
+      flagged: rows.filter((r) => r.article.status === "PUBLISHED"),
     };
   } catch (e) {
     console.error("[moderation] notes unavailable:", e);
-    return { waiting: new Map(), removed: [] };
+    return { waiting: new Map(), removed: [], flagged: [] };
   }
 }

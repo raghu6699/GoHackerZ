@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { getCurrentDbUser } from "@/lib/profile";
 import { getReviewQueue } from "@/lib/queries";
 import { ReviewActions } from "@/components/ReviewActions";
-import { RestoreButton, ScanButton } from "@/components/ModerationControls";
+import { KeepButton, RestoreButton, ScanButton } from "@/components/ModerationControls";
 import { DeleteArticleButton } from "@/components/DeleteArticleButton";
 import { getModerationNotes, GRACE_DAYS } from "@/lib/moderation";
 
@@ -28,7 +28,7 @@ export default async function ReviewPage() {
     );
   }
 
-  const [queue, { waiting, removed }] = await Promise.all([getReviewQueue(), getModerationNotes()]);
+  const [queue, { waiting, removed, flagged }] = await Promise.all([getReviewQueue(), getModerationNotes()]);
 
   return (
     <div className="wrap max-w-[760px] py-12">
@@ -64,6 +64,33 @@ export default async function ReviewPage() {
             </div>
           ))}
         </div>
+      )}
+
+      {flagged.length > 0 && (
+        <section className="mt-12">
+          <h2 className="text-[24px] font-bold mb-2">Flagged, still live</h2>
+          <p className="text-[14px] text-muted mb-5">
+            The automatic check can be wrong. Nothing happens to these unless you act.
+          </p>
+          <div className="space-y-4">
+            {flagged.map((r) => (
+              <div key={r.articleId} className="card p-5 flex items-start justify-between gap-4 flex-wrap">
+                <div className="min-w-0 flex-1">
+                  <Link href={`/article/${r.article.slug}`} className="font-bold underline">
+                    {r.article.title}
+                  </Link>
+                  <p className="text-[13px] text-muted mt-1">
+                    {r.verdict === "ai" ? "Possibly AI-written" : "Possibly off-topic"}: {r.reason}
+                  </p>
+                </div>
+                <div className="flex gap-2">
+                  <KeepButton slug={r.article.slug} />
+                  <DeleteArticleButton slug={r.article.slug} title={r.article.title} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
       )}
 
       {removed.length > 0 && (

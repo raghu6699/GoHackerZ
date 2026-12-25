@@ -26,7 +26,7 @@ export function ScanButton() {
     try {
       const r = await post("/api/review/scan");
       setNote(
-        `Checked ${r.checked}, took down ${r.removed}.` +
+        `Checked ${r.checked}, took down ${r.removed}, flagged ${r.flagged}.` +
           (r.failed ? ` ${r.failed} could not be checked.` : "") +
           (r.remaining ? ` ${r.remaining} left, run it again.` : "")
       );
@@ -68,6 +68,30 @@ export function RestoreButton({ slug }: { slug: string }) {
   return (
     <button type="button" onClick={restore} disabled={busy} className="btn btn-sm">
       {busy ? "Restoring…" : "Restore"}
+    </button>
+  );
+}
+
+/** Clears a flag on a post the editor has looked at and wants to keep. */
+export function KeepButton({ slug }: { slug: string }) {
+  const [busy, setBusy] = useState(false);
+  const router = useRouter();
+
+  async function keep() {
+    setBusy(true);
+    try {
+      await post(`/api/review/${slug}`, { action: "keep" });
+      router.refresh();
+    } catch (e) {
+      alert(e instanceof Error ? e.message : "Something went wrong");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <button type="button" onClick={keep} disabled={busy} className="btn btn-sm">
+      {busy ? "Keeping…" : "Keep"}
     </button>
   );
 }
