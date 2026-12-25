@@ -309,13 +309,13 @@ d("RepoRally Complete System Audit & Negative Scenario Suite", () => {
 
   // ── 5. COMMENTS & COMMENT LIKING ──────────────────────────────
   it("Comments: Unauthenticated post returns 401, empty body returns 400", async () => {
-    mockUser.mockResolvedValue(writer);
+    // Only published posts take comments and bookmarks; an editor's goes live at once.
+    mockUser.mockResolvedValue(editor);
     const created = await publishArticle(
       jsonReq("http://localhost/api/articles", {
         title: `Comment Target ${RUN}`,
         topicSlug: `${RUN}-topic`,
         body: "Comment target body.",
-        draft: true,
       })
     );
     const slug = (await created.json()).slug;
@@ -350,13 +350,13 @@ d("RepoRally Complete System Audit & Negative Scenario Suite", () => {
 
   // ── 6. BOOKMARKS ──────────────────────────────────────────────
   it("Bookmarks: Toggle bookmark and get bookmark state", async () => {
-    mockUser.mockResolvedValue(writer);
+    // Only published posts take comments and bookmarks; an editor's goes live at once.
+    mockUser.mockResolvedValue(editor);
     const created = await publishArticle(
       jsonReq("http://localhost/api/articles", {
         title: `Bookmark Target ${RUN}`,
         topicSlug: `${RUN}-topic`,
         body: "Bookmark body.",
-        draft: true,
       })
     );
     const slug = (await created.json()).slug;
