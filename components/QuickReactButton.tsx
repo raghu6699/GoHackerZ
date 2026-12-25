@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { formatCount } from "@/lib/data";
 import { useToast } from "@/context/ToastContext";
+import { loadViewerState } from "@/lib/viewer-state";
 
 export function QuickReactButton({
   slug,
@@ -48,15 +49,12 @@ export function QuickReactButton({
       // ignore JSON parse errors
     }
 
-    fetch(`/api/articles/${slug}/react`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (!cancelled && data) {
-          setCount(data.count);
-          setReacted(data.reacted);
-        }
-      })
-      .catch(() => {});
+    loadViewerState(slug).then((s) => {
+      if (!cancelled && s) {
+        setCount(s.count);
+        setReacted(s.reacted);
+      }
+    });
     return () => {
       cancelled = true;
     };

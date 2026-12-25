@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Link as LinkIcon, X } from "lucide-react";
 import { formatCount } from "@/lib/data";
 import { useToast } from "@/context/ToastContext";
+import { loadViewerState } from "@/lib/viewer-state";
 
 function IconX({ className = "w-5 h-5 shrink-0" }: { className?: string }) {
   return (
@@ -106,21 +107,13 @@ export function ArticleActions({
       // ignore JSON errors
     }
 
-    fetch(`/api/articles/${slug}/react`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (!cancelled && data) {
-          setReactions(data.count);
-          setReacted(data.reacted);
-        }
-      })
-      .catch(() => {});
-    fetch(`/api/articles/${slug}/bookmark`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (!cancelled && data) setSaved(data.saved);
-      })
-      .catch(() => {});
+    loadViewerState(slug).then((s) => {
+      if (!cancelled && s) {
+        setReactions(s.count);
+        setReacted(s.reacted);
+        setSaved(s.saved);
+      }
+    });
     return () => {
       cancelled = true;
     };

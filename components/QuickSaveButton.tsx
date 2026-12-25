@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/context/ToastContext";
+import { loadViewerState } from "@/lib/viewer-state";
 
 export function QuickSaveButton({ slug }: { slug: string }) {
   const [saved, setSaved] = useState(false);
@@ -39,12 +40,9 @@ export function QuickSaveButton({ slug }: { slug: string }) {
       // ignore storage error
     }
 
-    fetch(`/api/articles/${slug}/bookmark`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (!cancelled && data) setSaved(data.saved);
-      })
-      .catch(() => {});
+    loadViewerState(slug).then((s) => {
+      if (!cancelled && s) setSaved(s.saved);
+    });
     return () => {
       cancelled = true;
     };
