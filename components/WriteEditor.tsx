@@ -91,7 +91,7 @@ function Toolbar({
   const currentLang = (editor.getAttributes("codeBlock").language as string) || "text";
 
   return (
-    <div className="flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar touch-scroll py-1 px-1 max-w-full">
+    <div className="flex flex-wrap items-center gap-1 sm:gap-1.5 py-1 px-1 max-w-full">
       {/* Text formatting */}
       <div className="flex items-center gap-1 shrink-0">
         <ToolbarButton title="Bold" active={editor.isActive("bold")} onClick={() => editor.chain().focus().toggleBold().run()}>
@@ -105,7 +105,7 @@ function Toolbar({
         </ToolbarButton>
       </div>
 
-      <div className="w-[1px] h-5 bg-ink/15 mx-0.5 shrink-0" />
+      <div className="hidden sm:block w-[1px] h-5 bg-ink/15 mx-0.5 shrink-0" />
 
       {/* Block formatting */}
       <div className="flex items-center gap-1 shrink-0">
@@ -126,7 +126,7 @@ function Toolbar({
         </ToolbarButton>
       </div>
 
-      <div className="w-[1px] h-5 bg-ink/15 mx-0.5 shrink-0" />
+      <div className="hidden sm:block w-[1px] h-5 bg-ink/15 mx-0.5 shrink-0" />
 
       {/* Media & links */}
       <div className="flex items-center gap-1 shrink-0">
@@ -138,7 +138,7 @@ function Toolbar({
         </ToolbarButton>
       </div>
 
-      <div className="w-[1px] h-5 bg-ink/15 mx-0.5 shrink-0" />
+      <div className="hidden sm:block w-[1px] h-5 bg-ink/15 mx-0.5 shrink-0" />
 
       {/* History */}
       <div className="flex items-center gap-1 shrink-0">
@@ -654,7 +654,7 @@ export function WriteEditor({
 
       <div className="grid lg:grid-cols-2 gap-6 items-start max-w-full">
         {/* Editor Pane */}
-        <section className={`card p-4 sm:p-6 space-y-4 max-w-full ${mobileTab === "preview" ? "hidden lg:block" : "block"}`}>
+        <section className={`card p-4 sm:p-6 space-y-4 min-w-0 max-w-full ${mobileTab === "preview" ? "hidden lg:block" : "block"}`}>
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
@@ -843,7 +843,7 @@ export function WriteEditor({
         </section>
 
         {/* Live Preview Pane */}
-        <section className={`card p-4 sm:p-6 lg:sticky lg:top-24 self-start max-w-full overflow-hidden ${mobileTab === "write" ? "hidden lg:block" : "block"}`}>
+        <section className={`card p-4 sm:p-6 lg:sticky lg:top-24 self-start min-w-0 max-w-full overflow-hidden ${mobileTab === "write" ? "hidden lg:block" : "block"}`}>
           <div className="font-mono text-[11px] text-purple font-bold mb-3">// live preview</div>
           {coverUrl && (
             // eslint-disable-next-line @next/next/no-img-element

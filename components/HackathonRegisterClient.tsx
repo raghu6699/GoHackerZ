@@ -288,7 +288,11 @@ export function HackathonRegisterClient({
           >
             ← BACK TO EVENT OVERVIEW
           </Link>
-          <span className="font-mono text-xs text-lime font-bold">● REGISTRATION OPEN</span>
+          {hackathon.status === "JUDGING" || hackathon.status === "COMPLETED" ? (
+            <span className="font-mono text-xs text-muted font-bold">● REGISTRATION CLOSED</span>
+          ) : (
+            <span className="font-mono text-xs text-lime font-bold">● REGISTRATION OPEN</span>
+          )}
         </div>
 
         {/* If already registered in this session, show the Pass immediately */}
