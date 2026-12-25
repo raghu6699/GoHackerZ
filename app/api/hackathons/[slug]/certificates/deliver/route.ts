@@ -5,12 +5,27 @@ import { canUserManageHackathon } from "@/lib/admin-auth";
 import { getCertificatesForHackathon, getParticipantsForHackathon } from "@/lib/participant-store";
 import { sendEmail, certificateEmail } from "@/lib/mailer";
 import { SITE_URL } from "@/lib/site";
+import { isDbAvailable } from "@/lib/prisma";
+import { getDeliveryBatch } from "@/lib/scale-queries";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 export const maxDuration = 60;
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+async function loadBatch(slug: string, opts: { offset: number; limit: number; certNumber?: string }) {
+  if (isDbAvailable()) return getDeliveryBatch(slug, opts);
+  const [certs, participants] = await Promise.all([getCertificatesForHackathon(slug), getParticipantsForHackathon(slug)]);
+  const emailByTicket = new Map(participants.map((p) => [p.ticketNumber, p.email]));
+  const sorted = certs
+    .filter((c) => !opts.certNumber || c.certNumber === opts.certNumber)
+    .sort((a, b) => a.certNumber.localeCompare(b.certNumber));
+  return {
+    total: sorted.length,
+    batch: sorted.slice(opts.offset, opts.offset + opts.limit).map((c) => ({ ...c, email: emailByTicket.get(c.ticketNumber) })),
+  };
+}
 
 /**
  * POST /api/hackathons/[slug]/certificates/deliver  (organizer only)
@@ -30,24 +45,17 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
     }
 
     const body = await req.json().catch(() => ({}));
-    const [certs, participants] = await Promise.all([
-      getCertificatesForHackathon(slug),
-      getParticipantsForHackathon(slug),
-    ]);
-    const emailByTicket = new Map(participants.map((p) => [p.ticketNumber, p.email]));
-
-    const sorted = [...certs].sort((a, b) => a.certNumber.localeCompare(b.certNumber));
     const single = typeof body.certNumber === "string" ? body.certNumber.trim() : "";
     const offset = single ? 0 : Math.max(0, Number(body.offset) || 0);
     const limit = single ? 1 : Math.min(6, Math.max(1, Number(body.limit) || 4));
-    const batch = single ? sorted.filter((c) => c.certNumber === single) : sorted.slice(offset, offset + limit);
+    const { batch, total } = await loadBatch(slug, { offset, limit, certNumber: single || undefined });
 
     let sent = 0;
     const failed: { certNumber: string; reason: string }[] = [];
 
     for (let i = 0; i < batch.length; i++) {
       const c = batch[i];
-      const to = emailByTicket.get(c.ticketNumber);
+      const to = c.email;
       if (!to) {
         failed.push({ certNumber: c.certNumber, reason: "No email on file for this ticket" });
         continue;
@@ -84,9 +92,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
       success: true,
       sent,
       failed,
-      total: sorted.length,
+      total,
       nextOffset,
-      done: single ? true : nextOffset >= sorted.length,
+      done: single ? true : nextOffset >= total,
     });
   } catch (error: any) {
     return NextResponse.json({ success: false, error: error.message || "Failed to send certificate emails" }, { status: 500 });

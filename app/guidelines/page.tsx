@@ -24,7 +24,7 @@ export default function GuidelinesPage() {
           RepoRally Writer Guidelines
         </h1>
         <p className="mt-4 text-lg leading-relaxed text-muted">
-          RepoRally is a platform for engineers who build and ship software in the real world. We publish essays that technical practitioners bookmark, share, and reference during architectural discussions.
+          RepoRally is a platform for engineers who build and ship software in the real world. We publish blogs that technical practitioners bookmark, share, and reference during architectural discussions.
         </p>
 
         {/* Core Principles Grid */}
@@ -129,7 +129,7 @@ export default function GuidelinesPage() {
 
         {/* Call to action */}
         <div className="mt-10 rounded-2xl border-2 border-ink bg-brand-dark p-6 sm:p-8 text-white text-center flex flex-col items-center">
-          <h2 className="text-2xl sm:text-3xl font-bold">Ready to publish your essay?</h2>
+          <h2 className="text-2xl sm:text-3xl font-bold">Ready to publish your blog?</h2>
           <p className="mt-2 text-[#D4CEF5] max-w-xl text-sm sm:text-base">
             Draft your article in our distraction-free Markdown editor. Once submitted, your article enters our editorial review queue.
           </p>

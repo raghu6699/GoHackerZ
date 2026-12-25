@@ -14,11 +14,11 @@ export default function AboutPage() {
       <article className="rounded-3xl border-2 border-ink bg-card p-6 shadow-pop-lg sm:p-10">
         <div className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-purple">About</div>
         <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-6xl">
-          RepoRally publishes the essays that engineering teams actually need.
+          RepoRally publishes the blogs that engineering teams actually need.
         </h1>
 
         <p className="mt-6 text-lg font-semibold leading-relaxed text-ink">
-          RepoRally is a free publishing platform and hackathon home for software builders, run from Hyderabad, India. Developers publish engineering essays, build logs and post-mortems, and join community hackathons like Bolo &amp; Build.
+          RepoRally is a free publishing platform and hackathon home for software builders, run from Hyderabad, India. Developers publish engineering blogs, build logs and post-mortems, and join community hackathons like Bolo &amp; Build.
         </p>
         <p className="mt-4 text-lg leading-relaxed text-muted">
           We are a publication for engineers who are tired of hype cycles and polished-but-useless product writing. We favor durable lessons: architecture trade-offs, incident reports, tuning work, AI systems, and the daily realities of building software at scale.

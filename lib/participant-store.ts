@@ -1,6 +1,8 @@
 import fs from "fs";
 import { getCuratedEvent } from "./curated-events";
 import path from "path";
+import { randomCode, newId } from "./ids";
+import { issueParticipationCertificates } from "./scale-queries";
 import { prisma, isDbAvailable } from "./prisma";
 export { isDbAvailable };
 import type {
@@ -106,6 +108,9 @@ export function persistHackathonStatus(hackathonSlug: string, newStatus: string)
 let _tablesEnsured = false;
 export async function ensureTablesExist(): Promise<void> {
   if (_tablesEnsured || !isDbAvailable()) return;
+  // Production tables are managed by migrations. Running DDL on every cold start
+  // burns CPU and takes locks just when traffic spikes.
+  if (process.env.NODE_ENV === "production" && process.env.DB_AUTO_BOOTSTRAP !== "1") return;
   try {
     await prisma.$executeRawUnsafe(`
       DO $$ BEGIN
@@ -422,9 +427,13 @@ function writeToDisk(participant: HackathonParticipant): void {
  * Persist a participant to disk (sync) and DB (async fire-and-forget).
  * Use persistParticipantToDb() when you need to await the DB write.
  */
-export function persistParticipant(participant: HackathonParticipant): void {
+export function cacheParticipant(participant: HackathonParticipant): void {
   writeToDisk(participant);
   memoryStore.participants.set(participant.ticketNumber.toUpperCase(), participant);
+}
+
+export function persistParticipant(participant: HackathonParticipant): void {
+  cacheParticipant(participant);
   // Fire-and-forget DB sync
   persistParticipantToDb(participant).catch(() => {});
 }
@@ -433,7 +442,10 @@ export function persistParticipant(participant: HackathonParticipant): void {
  * Persist a participant to Postgres (awaitable).
  * Safe to call even if the hackathon row doesn't exist yet — it upserts the hackathon first.
  */
-export async function persistParticipantToDb(participant: HackathonParticipant): Promise<void> {
+export async function persistParticipantToDb(
+  participant: HackathonParticipant,
+  opts: { strict?: boolean } = {}
+): Promise<void> {
   if (!isDbAvailable() || !participant.ticketNumber || !participant.name) return;
   try {
     const hackathonId = await getHackathonDbId(participant.hackathonId);
@@ -468,7 +480,7 @@ export async function persistParticipantToDb(participant: HackathonParticipant):
         ...(participant.source ? { source: participant.source } : {}),
       },
       create: {
-        id: participant.id || `part-${Date.now()}`,
+        id: participant.id || newId("part"),
         hackathonId,
         ticketNumber: participant.ticketNumber.trim().toUpperCase(),
         name: participant.name.trim(),
@@ -495,6 +507,8 @@ export async function persistParticipantToDb(participant: HackathonParticipant):
     }
   } catch (err) {
     console.warn("[persistParticipantToDb] DB upsert error:", err);
+    // The person is waiting on this write: never report success if it was lost.
+    if (opts.strict) throw new Error("We couldn't save your registration. Please try again.");
   }
 }
 
@@ -986,7 +1000,7 @@ export async function persistTeamToDb(team: HackathonTeam): Promise<void> {
       where: { inviteCode: team.inviteCode.trim().replace(/^#/, "").toUpperCase() },
       update: { name: team.name.trim(), tagline: team.tagline || null, hackathonId },
       create: {
-        id: team.id || `team-${Date.now()}`,
+        id: team.id || newId("team"),
         hackathonId,
         name: team.name.trim(),
         tagline: team.tagline || null,
@@ -1112,6 +1126,9 @@ function writeToDiskTeam(team: HackathonTeam) {
  * Add a participant to a team. Works with both in-memory participant objects
  * (during registration) and ticket-number lookups (post-registration joins).
  */
+const MAX_TEAM_SIZE = 4;
+const TEAM_FULL = "This squad has reached the maximum number of members (4).";
+
 export async function addMemberToTeam(params: {
   teamCode: string;
   participantTicket?: string;
@@ -1184,8 +1201,8 @@ export async function addMemberToTeam(params: {
   );
 
   // Check capacity (max 4 builders per squad)
-  if (!alreadyMember && team.members.length >= 4) {
-    return { success: false, error: "This squad has reached the maximum number of members (4)." };
+  if (!alreadyMember && team.members.length >= MAX_TEAM_SIZE) {
+    return { success: false, error: TEAM_FULL };
   }
 
   // Update participant squad fields
@@ -1224,7 +1241,14 @@ export async function addMemberToTeam(params: {
       participant.teamId = dbTeam.id;
 
       // Update participant's teamId in DB
-      await prisma.hackathonParticipant.upsert({
+      const ticket = participant.ticketNumber.trim().toUpperCase();
+      const joiner = participant;
+      const joined = await prisma.$transaction(async (tx) => {
+        // Joins to the same squad queue up here.
+        await tx.$queryRaw`SELECT "id" FROM "HackathonTeam" WHERE "id" = ${dbTeam.id} FOR UPDATE`;
+        const others = await tx.hackathonParticipant.count({ where: { teamId: dbTeam.id, ticketNumber: { not: ticket } } });
+        if (others >= MAX_TEAM_SIZE) return false;
+        await tx.hackathonParticipant.upsert({
         where: { ticketNumber: participant.ticketNumber.trim().toUpperCase() },
         update: {
           teamId: dbTeam.id,
@@ -1232,7 +1256,7 @@ export async function addMemberToTeam(params: {
           hackathonId: hackathonDbId,
         },
         create: {
-          id: participant.id || `part-${Date.now()}`,
+          id: participant.id || newId("part"),
           hackathonId: hackathonDbId,
           ticketNumber: participant.ticketNumber.trim().toUpperCase(),
           name: participant.name.trim(),
@@ -1247,6 +1271,9 @@ export async function addMemberToTeam(params: {
           teamId: dbTeam.id,
         },
       });
+        return true;
+      });
+      if (!joined) return { success: false, error: TEAM_FULL };
 
       // Refetch full roster from DB
       const dbMembers = await prisma.hackathonParticipant.findMany({
@@ -1351,7 +1378,7 @@ export async function createNewTeam(params: {
 
   // Generate unique invite code (e.g. TEAM-3508 or HACK-8921)
   const prefix = name.replace(/[^A-Za-z0-9]/g, "").slice(0, 4).toUpperCase() || "TEAM";
-  let inviteCode = `${prefix}-${Math.floor(1000 + Math.random() * 9000)}`;
+  let inviteCode = `${prefix}-${randomCode(6)}`;
 
   // Ensure uniqueness in DB
   if (isDbAvailable()) {
@@ -1362,13 +1389,13 @@ export async function createNewTeam(params: {
           where: { inviteCode: { equals: inviteCode, mode: "insensitive" } },
         });
         if (!exists) break;
-        inviteCode = `${prefix}-${Math.floor(1000 + Math.random() * 9000)}`;
+        inviteCode = `${prefix}-${randomCode(6)}`;
         attempts++;
       }
     } catch {}
   }
 
-  const teamId = `team-${Date.now()}`;
+  const teamId = newId("team");
 
   // Update creator
   creator.teamId = teamId;
@@ -1416,7 +1443,7 @@ export async function createNewTeam(params: {
           hackathonId: hackathonDbId,
         },
         create: {
-          id: creator.id || `part-${Date.now()}`,
+          id: creator.id || newId("part"),
           hackathonId: hackathonDbId,
           ticketNumber: creator.ticketNumber.trim().toUpperCase(),
           name: creator.name.trim(),
@@ -1999,6 +2026,9 @@ export async function getHackathonTitle(hackathonIdOrSlug?: string): Promise<str
 export async function autoGenerateParticipationCertificates(
   hackathonIdOrSlug: string
 ): Promise<{ generated: number; total: number }> {
+  if (isDbAvailable()) {
+    return issueParticipationCertificates(hackathonIdOrSlug, await getHackathonTitle(hackathonIdOrSlug));
+  }
   const participants = await getParticipantsForHackathon(hackathonIdOrSlug);
   const hackathonTitle = await getHackathonTitle(hackathonIdOrSlug);
   let generated = 0;
@@ -2010,11 +2040,11 @@ export async function autoGenerateParticipationCertificates(
     const eventTitle = p.hackathonId ? await getHackathonTitle(p.hackathonId) : hackathonTitle;
 
     // Generate unique verifiable certificate number
-    const randomHex = Math.random().toString(16).substring(2, 6).toUpperCase();
+    const randomHex = randomCode(10);
     const certNumber = `GH-${new Date().getFullYear()}-PART-${randomHex}`;
 
     const cert: HackathonCertificate = {
-      id: `cert-${Date.now()}-${randomHex}`,
+      id: newId("cert"),
       certNumber,
       hackathonId: p.hackathonId || hackathonIdOrSlug,
       participantId: p.id,
@@ -2060,7 +2090,7 @@ export async function issueSpecialAward(params: {
 
   const eventTitle = await getHackathonTitle(params.hackathonIdOrSlug || participant.hackathonId);
 
-  const randomHex = Math.random().toString(16).substring(2, 6).toUpperCase();
+  const randomHex = randomCode(10);
   const typeCode =
     params.type === "WINNER_FIRST"
       ? "GOLD"
@@ -2075,7 +2105,7 @@ export async function issueSpecialAward(params: {
   const certNumber = `GH-${new Date().getFullYear()}-${typeCode}-${randomHex}`;
 
   const cert: HackathonCertificate = {
-    id: `cert-${Date.now()}-${randomHex}`,
+    id: newId("cert"),
     certNumber,
     hackathonId: participant.hackathonId || params.hackathonIdOrSlug,
     participantId: participant.id,
@@ -2171,7 +2201,10 @@ export function loadPersistedSubmissions(): HackathonSubmission[] {
  * Persist a project submission to disk JSON, in-memory cache, and Postgres DB.
  * Automatically synchronizes submission across all teammates in a squad!
  */
-export async function persistSubmission(submission: HackathonSubmission): Promise<HackathonSubmission> {
+export async function persistSubmission(
+  submission: HackathonSubmission,
+  opts: { strict?: boolean } = {}
+): Promise<HackathonSubmission> {
   // 1. Save to disk submissions list
   try {
     ensureDirectoryExists();
@@ -2281,7 +2314,7 @@ export async function persistSubmission(submission: HackathonSubmission): Promis
                 hackathonId: realHackathonId,
               },
               create: {
-                id: `part-${Date.now()}`,
+                id: newId("part"),
                 hackathonId: realHackathonId,
                 ticketNumber: cleanTicket,
                 name: submission.authorName || "Builder",
@@ -2315,7 +2348,7 @@ export async function persistSubmission(submission: HackathonSubmission): Promis
 
       // If participantDbId is still null, guarantee a participant row exists in DB
       if (!participantDbId) {
-        const cleanTicket = (submission.ticketNumber || `GH-2026-${Math.random().toString(16).substring(2, 6)}`).toUpperCase();
+        const cleanTicket = (submission.ticketNumber || `GH-2026-${randomCode(8)}`).toUpperCase();
         participantDbId = `part-${cleanTicket.toLowerCase().replace(/[^a-z0-9]/g, "-")}`;
         try {
           await prisma.$executeRawUnsafe(
@@ -2430,6 +2463,7 @@ export async function persistSubmission(submission: HackathonSubmission): Promis
       }
     } catch (e) {
       console.error("[persistSubmission] DB write error:", e);
+      if (opts.strict) throw new Error("We couldn't save your submission. Please try again.");
     }
   }
 

@@ -238,7 +238,7 @@ export function ArticleActions({
 
   const openShare = () => {
     const url = getArticleUrl();
-    const shareTitle = title || "Check out this engineering essay on RepoRally";
+    const shareTitle = title || "Check out this engineering blog on RepoRally";
 
     // Native Web Share API on mobile devices
     if (typeof navigator !== "undefined" && navigator.share && /mobile|android|iphone|ipad/i.test(navigator.userAgent)) {
@@ -254,7 +254,7 @@ export function ArticleActions({
 
   const shareToPlatform = (platform: "twitter" | "whatsapp" | "facebook" | "linkedin" | "instagram") => {
     const url = getArticleUrl();
-    const shareTitle = title || "Check out this engineering essay on RepoRally";
+    const shareTitle = title || "Check out this engineering blog on RepoRally";
 
     if (platform === "twitter") {
       const tweetUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(
@@ -389,7 +389,7 @@ export function ArticleActions({
           >
             <div className="flex items-center justify-between pb-3 border-b border-ink/15">
               <div>
-                <h3 className="text-xl font-bold text-ink">Share Essay</h3>
+                <h3 className="text-xl font-bold text-ink">Share Blog</h3>
                 <p className="text-xs text-muted font-medium">Spread the word on social media</p>
               </div>
               <button

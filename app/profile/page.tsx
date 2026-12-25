@@ -395,7 +395,7 @@ export default async function ProfilePage({
                 No saved articles yet.
               </p>
               <p className="text-[14px] text-muted mb-5">
-                Click ★ Save on any essay to bookmark it for later.
+                Click ★ Save on any blog to bookmark it for later.
               </p>
               <Link href="/" className="btn btn-purple">
                 Explore articles →

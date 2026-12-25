@@ -19,10 +19,10 @@ export function ArticlesExplorer({
   articles,
   authors,
   topics,
-  searchPlaceholder = "Search essays by title, tag, or author…",
+  searchPlaceholder = "Search blogs by title, tag, or author…",
   showTopicFilter = false,
   allTopicsList = [],
-  emptyMessage = "No essays found matching your filter.",
+  emptyMessage = "No blogs found matching your filter.",
   defaultSort = "newest",
 }: ArticlesExplorerProps) {
   const [query, setQuery] = useState("");
@@ -133,7 +133,7 @@ export function ArticlesExplorer({
             {/* Sort Selector */}
             <select
               value={sortBy}
-              aria-label="Sort essays by"
+              aria-label="Sort blogs by"
               onChange={(e) =>
                 setSortBy(e.target.value as "newest" | "reactions" | "readingTime")
               }
@@ -147,7 +147,7 @@ export function ArticlesExplorer({
             {/* Length filter */}
             <select
               value={lengthFilter}
-              aria-label="Filter essays by reading time"
+              aria-label="Filter blogs by reading time"
               onChange={(e) =>
                 setLengthFilter(e.target.value as "all" | "quick" | "deep")
               }
@@ -231,7 +231,7 @@ export function ArticlesExplorer({
       {/* ── Result Count & Reset line ── */}
       <div className="flex items-center justify-between font-mono text-xs text-subtle mb-5 px-1">
         <span>
-          Showing {filteredArticles.length} of {articles.length} essays
+          Showing {filteredArticles.length} of {articles.length} blogs
           {query ? ` for "${query}"` : ""}
         </span>
         {hasActiveFilters && (
@@ -285,7 +285,7 @@ export function ArticlesExplorer({
       ) : (
         <div className="card p-10 text-center shadow-pop max-w-xl mx-auto my-6">
           <div className="text-4xl mb-3">📄</div>
-          <h3 className="text-xl font-bold mb-2">No matching essays</h3>
+          <h3 className="text-xl font-bold mb-2">No matching blogs</h3>
           <p className="text-muted text-sm mb-5">
             {emptyMessage}
           </p>

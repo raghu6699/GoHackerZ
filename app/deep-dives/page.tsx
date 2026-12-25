@@ -8,26 +8,26 @@ export const revalidate = 0;
 
 export const metadata: Metadata = {
   title: "Deep Dives",
-  description: "Long-form essays on systems, architecture, distributed work, and engineering craft.",
+  description: "Long-form blogs on systems, architecture, distributed work, and engineering craft.",
   openGraph: {
-    title: "Deep Dives — Long-Form Essays on RepoRally",
-    description: "Long-form essays on systems, architecture, distributed work, and engineering craft.",
+    title: "Deep Dives — Long-Form Blogs on RepoRally",
+    description: "Long-form blogs on systems, architecture, distributed work, and engineering craft.",
     url: `${SITE_URL}/deep-dives`,
     siteName: "RepoRally",
     images: [
       {
-        url: `${SITE_URL}/api/og?title=Deep%20Dives%20%E2%80%94%20Long-Form%20Essays&topic=Essays&author=RepoRally`,
+        url: `${SITE_URL}/api/og?title=Deep%20Dives%20%E2%80%94%20Long-Form%20Blogs&topic=Blogs&author=RepoRally`,
         width: 1200,
         height: 630,
-        alt: "Deep Dives — Long-Form Essays on RepoRally",
+        alt: "Deep Dives — Long-Form Blogs on RepoRally",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Deep Dives — Long-Form Essays on RepoRally",
-    description: "Long-form essays on systems, architecture, distributed work, and engineering craft.",
-    images: [`${SITE_URL}/api/og?title=Deep%20Dives%20%E2%80%94%20Long-Form%20Essays&topic=Essays&author=RepoRally`],
+    title: "Deep Dives — Long-Form Blogs on RepoRally",
+    description: "Long-form blogs on systems, architecture, distributed work, and engineering craft.",
+    images: [`${SITE_URL}/api/og?title=Deep%20Dives%20%E2%80%94%20Long-Form%20Blogs&topic=Blogs&author=RepoRally`],
   },
 };
 
@@ -44,7 +44,7 @@ export default async function DeepDivesPage() {
       <header className="mb-8 rounded-3xl border-2 border-ink bg-card p-6 shadow-pop-lg sm:p-10">
         <div className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-purple">Deep dives</div>
         <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-6xl">Long-form engineering thinking.</h1>
-        <p className="mt-3 max-w-2xl text-lg text-muted">Essays with 5+ minutes reading time that reward close reading.</p>
+        <p className="mt-3 max-w-2xl text-lg text-muted">Blogs with 5+ minutes reading time that reward close reading.</p>
       </header>
 
       {posts.length > 0 ? (
@@ -66,7 +66,7 @@ export default async function DeepDivesPage() {
             Articles with a calculated reading time of 5+ minutes appear here automatically, keeping this section true to its long-form promise.
           </p>
           <a href="/write" className="btn btn-purple font-bold">
-            Write a Deep Dive Essay ✦
+            Write a Deep Dive Blog ✦
           </a>
         </div>
       )}

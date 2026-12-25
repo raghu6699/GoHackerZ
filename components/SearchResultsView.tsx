@@ -27,7 +27,7 @@ export function SearchResultsView({
   cardAuthors,
   cardTopics,
 }: SearchResultsViewProps) {
-  const [activeTab, setActiveTab] = useState<"all" | "topics" | "essays" | "writers">("all");
+  const [activeTab, setActiveTab] = useState<"all" | "topics" | "blogs" | "writers">("all");
   const totalCount = articles.length + authors.length + topics.length;
 
   if (totalCount === 0) {
@@ -36,7 +36,7 @@ export function SearchResultsView({
         <div className="text-4xl mb-3">🔍</div>
         <h3 className="text-2xl font-bold mb-2">Nothing found for &ldquo;{query}&rdquo;</h3>
         <p className="text-muted text-base max-w-md mx-auto mb-6">
-          We couldn&rsquo;t find any topics, essays, or writers matching your keywords.
+          We couldn&rsquo;t find any topics, blogs, or writers matching your keywords.
         </p>
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
           <Link href="/topics" className="btn btn-purple">
@@ -52,7 +52,7 @@ export function SearchResultsView({
 
   const showTopics = (activeTab === "all" || activeTab === "topics") && topics.length > 0;
   const showWriters = (activeTab === "all" || activeTab === "writers") && authors.length > 0;
-  const showEssays = (activeTab === "all" || activeTab === "essays") && articles.length > 0;
+  const showBlogs = (activeTab === "all" || activeTab === "blogs") && articles.length > 0;
 
   return (
     <div>
@@ -93,14 +93,14 @@ export function SearchResultsView({
           {articles.length > 0 && (
             <button
               type="button"
-              onClick={() => setActiveTab("essays")}
+              onClick={() => setActiveTab("blogs")}
               className={`px-3 py-1 rounded-xl text-xs font-bold border-2 transition-all ${
-                activeTab === "essays"
+                activeTab === "blogs"
                   ? "bg-purple text-white border-ink shadow-pop-sm"
                   : "bg-card text-ink border-transparent hover:border-ink/20"
               }`}
             >
-              Essays ({articles.length})
+              Blogs ({articles.length})
             </button>
           )}
 
@@ -151,7 +151,7 @@ export function SearchResultsView({
                   {t.description}
                 </p>
                 <div className="mt-4 inline-flex rounded-full border-2 border-ink bg-lime px-2.5 py-0.5 text-xs font-bold uppercase text-[#1A1440]">
-                  {t.count} {t.count === 1 ? "essay" : "essays"}
+                  {t.count} {t.count === 1 ? "blog" : "blogs"}
                 </div>
               </Link>
             ))}
@@ -180,7 +180,7 @@ export function SearchResultsView({
                 <div>
                   <b className="text-[14px] leading-tight block">{a.name}</b>
                   <div className="font-mono text-[11px] text-subtle">
-                    @{a.username} · {a.articleCount} {a.articleCount === 1 ? "essay" : "essays"}
+                    @{a.username} · {a.articleCount} {a.articleCount === 1 ? "blog" : "blogs"}
                   </div>
                 </div>
               </Link>
@@ -189,12 +189,12 @@ export function SearchResultsView({
         </section>
       )}
 
-      {/* ── Essays Results Section ── */}
-      {showEssays && (
+      {/* ── Blogs Results Section ── */}
+      {showBlogs && (
         <section className="mb-12">
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-purple flex items-center gap-2">
-              <span>Essays</span>
+              <span>Blogs</span>
               <span className="text-subtle">({articles.length})</span>
             </h2>
           </div>

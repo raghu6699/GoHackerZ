@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { getHackathonBySlug, getAllSubmissions } from "@/lib/hackathons";
+import { getHackathonBySlug } from "@/lib/hackathons";
 import { getCurrentDbUser } from "@/lib/profile";
+import { getShowcasePage } from "@/lib/public-submissions";
 import { isUserAdmin, canUserManageHackathon } from "@/lib/admin-auth";
 import { MyPassportBanner } from "@/components/MyPassportBanner";
 import { hackathonSocialMetadata } from "@/lib/hackathon-meta";
@@ -54,7 +55,7 @@ export default async function HackathonDetailPage({
   const user = await getCurrentDbUser();
   // Platform admins AND the approved host of this hackathon get the studio link.
   const isAdmin = isUserAdmin(user) || canUserManageHackathon(user, { hostEmail: hackathon.hostEmail });
-  const submissions = await getAllSubmissions(hackathon.id);
+  const { total: submissionTotal } = await getShowcasePage(hackathon.slug, hackathon.id, 1);
   const isConcluded = hackathon.status === "COMPLETED";
   const certificates = isConcluded ? await getCertificatesForHackathon(hackathon.slug).catch(() => []) : [];
 
@@ -73,7 +74,7 @@ export default async function HackathonDetailPage({
     return (
       <>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(hackathonJsonLd(hackathon)) }} />
-        <BoloBuildPage hackathon={hackathon} isAdmin={isAdmin} submissionsCount={submissions.length} winners={certificates} />
+        <BoloBuildPage hackathon={hackathon} isAdmin={isAdmin} submissionsCount={submissionTotal} winners={certificates} />
       </>
     );
   }
@@ -210,12 +211,12 @@ export default async function HackathonDetailPage({
                 </>
               )}
 
-              {submissions.length > 0 && hackathon.status !== "COMPLETED" && (
+              {submissionTotal > 0 && hackathon.status !== "COMPLETED" && (
                 <Link
                   href={`/hackathons/${hackathon.slug}/submissions`}
                   className="font-mono text-xs text-lime underline hover:text-white pt-2 sm:pt-0"
                 >
-                  View Showcase Gallery ({submissions.length}) →
+                  View Showcase Gallery ({submissionTotal}) →
                 </Link>
               )}
             </div>

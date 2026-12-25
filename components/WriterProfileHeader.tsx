@@ -43,7 +43,7 @@ export function WriterProfileHeader({
               {formatCount(author.followers + followersDelta)} followers
             </span>
             <span className="chip bg-sky text-[#1A1440] font-semibold">
-              {author.articleCount} essays
+              {author.articleCount} {author.articleCount === 1 ? "blog" : "blogs"}
             </span>
             <span className="chip bg-pink text-[#1A1440] font-semibold">
               ▲ {formatCount(totalReactions)} reactions

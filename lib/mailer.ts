@@ -192,7 +192,7 @@ export function confirmEmail(to: string, token: string): EmailMessage {
     subject: "Confirm your RepoRally subscription",
     html: shell(
       "One click and you're in",
-      `<p>Confirm your subscription to get the best engineering essays, teardowns and post-mortems.</p>
+      `<p>Confirm your subscription to get the best engineering blogs, teardowns and post-mortems.</p>
        <p><a href="${url}" style="display:inline-block;background:#7c5cff;color:#fff;padding:10px 18px;border-radius:10px;text-decoration:none;font-weight:700">Confirm subscription</a></p>
        <p style="font-size:12px;color:#8b84ad">Or paste this link: ${url}</p>`
     ),
@@ -206,7 +206,7 @@ export function welcomeEmail(to: string): EmailMessage {
     subject: "You're in — welcome to RepoRally",
     html: shell(
       "Welcome aboard ⚡",
-      `<p>You'll get new essays on engineering, systems and building software — no fluff, no growth-hack listicles.</p>
+      `<p>You'll get new blogs on engineering, systems and building software — no fluff, no growth-hack listicles.</p>
        <p><a href="${site}" style="color:#7c5cff;font-weight:700">Read the latest →</a></p>`
     ),
   };

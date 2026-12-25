@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest, type NextFetchEvent } from "next/server";
 import { detectBot, visitKey } from "@/lib/ai-bots";
-import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { checkWriteLimit, getClientIp, hasSessionCookie } from "@/lib/rate-limit";
 import { logger } from "@/lib/logger";
 
 /**
@@ -32,13 +32,13 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
     }
   }
 
-  // Rate limit write traffic to the API: 30 mutations/min per IP.
+  // Rate limit write traffic to the API, per signed-in person where possible.
   if (
     !["GET", "HEAD", "OPTIONS"].includes(request.method) &&
     pathname.startsWith("/api/") &&
     pathname !== "/api/ai-visit"
   ) {
-    const rl = checkRateLimit(`api:${getClientIp(request)}`, 30, 60_000);
+    const rl = checkWriteLimit(request, pathname);
     if (!rl.ok) {
       logger.warn("ratelimit.blocked", {
         ip: getClientIp(request),
@@ -72,6 +72,21 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
     return response;
   }
 
+  // Signed-out visitors (most traffic, and every crawler) have no session to
+  // refresh, so skip the auth client altogether.
+  const signedOut = !hasSessionCookie(request.cookies.getAll());
+  const isProtected =
+    pathname.startsWith("/profile") ||
+    pathname === "/write" ||
+    pathname.startsWith("/write/") ||
+    pathname.startsWith("/review");
+  const toSignIn = () => {
+    const url = new URL("/signin", request.url);
+    url.searchParams.set("next", pathname);
+    return NextResponse.redirect(url);
+  };
+  if (signedOut) return isProtected ? toSignIn() : response;
+
   try {
     const supabase = createServerClient(
       supabaseUrl,
@@ -100,16 +115,7 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
     } = await supabase.auth.getUser();
 
     // Edge-level gate: unauthenticated users never even render protected pages
-    const isProtected =
-      pathname.startsWith("/profile") ||
-      pathname === "/write" ||
-      pathname.startsWith("/write/") ||
-      pathname.startsWith("/review");
-    if (isProtected && !user) {
-      const url = new URL("/signin", request.url);
-      url.searchParams.set("next", pathname);
-      return NextResponse.redirect(url);
-    }
+    if (isProtected && !user) return toSignIn();
   } catch (e) {
     logger.error("middleware.auth_refresh_failed", {
       message: e instanceof Error ? e.message : "unknown",

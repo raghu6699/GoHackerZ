@@ -20,7 +20,7 @@ export async function generateMetadata({
   const topic = await getTopic(slug);
   if (!topic) return { title: "Not found — RepoRally" };
   const topicUrl = `${SITE_URL}/topic/${topic.slug}`;
-  const title = `${topic.name} Essays & Engineering Teardowns — RepoRally`;
+  const title = `${topic.name} Blogs & Engineering Teardowns — RepoRally`;
   const description = topic.description;
 
   return {
@@ -65,7 +65,7 @@ export default async function TopicPage({
     {
       "@context": "https://schema.org",
       "@type": "CollectionPage",
-      name: `${topic.name} Essays`,
+      name: `${topic.name} Blogs`,
       description: topic.description,
       url: topicUrl,
       publisher: {
@@ -106,7 +106,7 @@ export default async function TopicPage({
               {topic.description}
             </p>
             <div className="flex gap-2.5 flex-wrap">
-              <span className="chip bg-lime text-[#1A1440]">{posts.length} essays</span>
+              <span className="chip bg-lime text-[#1A1440]">{posts.length} blogs</span>
               <span className="chip bg-sky text-[#1A1440]">
                 ▲ {formatCount(totalReactions)} reactions
               </span>
@@ -136,13 +136,13 @@ export default async function TopicPage({
           articles={posts}
           authors={Object.fromEntries(cardData.authors)}
           topics={Object.fromEntries(cardData.topics)}
-          searchPlaceholder={`Search essays in ${topic.name}… (by title, tag, or author)`}
-          emptyMessage={`No essays found matching your filter in ${topic.name}.`}
+          searchPlaceholder={`Search blogs in ${topic.name}… (by title, tag, or author)`}
+          emptyMessage={`No blogs found matching your filter in ${topic.name}.`}
         />
       ) : (
         <div className="card p-10 text-center">
           <p className="text-[20px] font-semibold">
-            No essays here yet. Be the first ✦
+            No blogs here yet. Be the first ✦
           </p>
           <Link href="/write" className="btn btn-purple mt-5">
             Write about {topic.name}

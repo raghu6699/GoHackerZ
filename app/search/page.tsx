@@ -6,7 +6,7 @@ import type { Author, Topic } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Search — RepoRally",
-  description: "Search essays, technical topics, and engineering writers across RepoRally.",
+  description: "Search blogs, technical topics, and engineering writers across RepoRally.",
 };
 
 const SUGGESTED_SEARCHES = [
@@ -39,7 +39,7 @@ export default async function SearchPage({
       <header className="mb-8">
         <h1 className="text-[34px] sm:text-[40px] font-bold mb-3">Search</h1>
         <p className="text-muted text-base">
-          Find topics, in-depth essays, and engineering writers across RepoRally.
+          Find topics, in-depth blogs, and engineering writers across RepoRally.
         </p>
       </header>
 
@@ -49,7 +49,7 @@ export default async function SearchPage({
           <input
             name="q"
             defaultValue={q}
-            placeholder="Search essays, topics, writers… (e.g. machine, rust, postgres)"
+            placeholder="Search blogs, topics, writers… (e.g. machine, rust, postgres)"
             className="w-full border-2 border-ink rounded-xl px-4 py-3 text-[15px] shadow-pop-sm outline-none bg-card text-ink focus:border-purple transition-all"
             autoFocus
           />
@@ -94,7 +94,7 @@ export default async function SearchPage({
           <div className="text-4xl mb-3">💡</div>
           <h2 className="text-xl font-bold mb-2">Search across RepoRally</h2>
           <p className="text-muted text-sm mb-6">
-            Type a keyword above to find engineering topics like AI, databases, systems architecture, or individual writers and essays.
+            Type a keyword above to find engineering topics like AI, databases, systems architecture, or individual writers and blogs.
           </p>
           <div className="flex items-center justify-center gap-3">
             <Link href="/topics" className="btn btn-purple">
@@ -105,4 +105,4 @@ export default async function SearchPage({
       )}
     </div>
   );
-}
+}

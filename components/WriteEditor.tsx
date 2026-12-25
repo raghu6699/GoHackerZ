@@ -294,7 +294,7 @@ export function WriteEditor({
     },
   });
 
-  // ── Inline essay images: reuse the cover-upload storage path ──
+  // ── Inline blog images: reuse the cover-upload storage path ──
   const imgInputRef = useRef<HTMLInputElement>(null);
 
   function insertImageNode(src: string, caption: string) {
@@ -303,7 +303,7 @@ export function WriteEditor({
       .focus()
       .setImage({
         src,
-        alt: caption || "essay illustration",
+        alt: caption || "blog illustration",
         title: caption || undefined,
       })
       .run();
@@ -368,7 +368,7 @@ export function WriteEditor({
     if (!src) return;
     editor.chain().focus().setImage({
       src,
-      alt: popover.caption || "essay illustration",
+      alt: popover.caption || "blog illustration",
       title: popover.caption || undefined,
     }).run();
     setPopover(null);

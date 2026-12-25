@@ -59,6 +59,7 @@ interface AdminControlClientProps {
   participants: HackathonParticipant[];
   initialCertificates: HackathonCertificate[];
   submissions?: AdminProjectRow[];
+  totals: { all: number; solo: number; team: number; submitted: number; certificates: number; projects: number };
   isSuperAdmin?: boolean;
   hostEmail?: string;
 }
@@ -70,6 +71,7 @@ export function AdminControlClient({
   participants: initialParticipants,
   initialCertificates,
   submissions: projects = [],
+  totals: initialTotals,
   isSuperAdmin = true,
   hostEmail,
 }: AdminControlClientProps) {
@@ -103,30 +105,18 @@ export function AdminControlClient({
   });
 
   function downloadProjectsCsv() {
-    const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-    const head = ["Project", "Track", "Submitter", "Email", "Squad", "Squad emails", "Ticket", "Repo", "Demo", "Video", "Deck", "Build log", "Submitted", "Linked to registration"];
-    const rows = projects.map((pr) => [
-      pr.title, pr.trackId, pr.submitterName, pr.email, pr.teamName, pr.memberEmails.join("; "), pr.ticketNumber,
-      pr.repoUrl, pr.demoUrl, pr.videoUrl, pr.pitchDeckUrl, pr.buildLogUrl, pr.createdAt, pr.linked ? "yes" : "NO",
-    ]);
-    const csv = [head, ...rows].map((r) => r.map(esc).join(",")).join("\n");
-    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${slug}-projects.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    window.location.href = `/api/hackathons/${slug}/projects-export${hostKeyParam}`;
   }
 
   async function emailAllCertificates() {
-    if (mailRun.running || certificates.length === 0) return;
-    if (!window.confirm(`Email certificates to ${certificates.length} recipient(s)? Each person receives one email. Run this once.`)) return;
-    setMailRun({ running: true, sent: 0, total: certificates.length, failed: [] });
+    if (mailRun.running || totals.certificates === 0) return;
+    if (!window.confirm(`Email certificates to ${totals.certificates} recipient(s)? Each person receives one email. Run this once.`)) return;
+    setMailRun({ running: true, sent: 0, total: totals.certificates, failed: [] });
     let offset = 0;
     let sent = 0;
     const failed: string[] = [];
     try {
-      for (let guard = 0; guard < 200; guard++) {
+      for (let guard = 0; guard < totals.certificates + 10; guard++) {
         let data: any = null;
         let lastErr = "";
         for (let attempt = 0; attempt < 2 && !data; attempt++) {
@@ -156,9 +146,9 @@ export function AdminControlClient({
         setMailRun({ running: !data.done, sent, total: data.total, failed: [...failed] });
         if (data.done) break;
       }
-      setMailRun({ running: false, sent, total: certificates.length, failed, note: "Finished." });
+      setMailRun({ running: false, sent, total: totals.certificates, failed, note: "Finished." });
     } catch (e: any) {
-      setMailRun({ running: false, sent, total: certificates.length, failed, note: `Stopped: ${e.message}` });
+      setMailRun({ running: false, sent, total: totals.certificates, failed, note: `Stopped: ${e.message}` });
     }
   }
 
@@ -215,12 +205,56 @@ export function AdminControlClient({
   const [participantFilterTab, setParticipantFilterTab] = useState<"all" | "solo" | "team" | "submitted">("all");
   const [participantSearch, setParticipantSearch] = useState("");
   const [certSearch, setCertSearch] = useState("");
+  const [totals, setTotals] = useState(initialTotals);
+  const [rosterPage, setRosterPage] = useState(1);
+  const [rosterMatches, setRosterMatches] = useState(initialTotals.all);
+  const pageCount = Math.max(1, Math.ceil(rosterMatches / 100));
+  const paged = initialTotals.all > initialParticipants.length;
+
+  const rosterUrl = () => {
+    const query = new URLSearchParams(window.location.search);
+    query.set("page", String(rosterPage));
+    query.set("q", participantSearch);
+    query.set("filter", participantFilterTab);
+    return `/api/hackathons/${slug}/participants?${query}`;
+  };
+
+  const loadRoster = async (signal?: AbortSignal) => {
+    const data = await (await fetch(rosterUrl(), { signal })).json();
+    if (!data.success) return;
+    setParticipants(data.participants || []);
+    if (data.totals) {
+      setRosterMatches(data.total);
+      setTotals((t) => ({ ...t, ...data.totals }));
+    }
+  };
+
+  // Small events arrive whole and filter in the browser; big ones ask the server.
+  useEffect(() => {
+    if (!paged) return;
+    const abort = new AbortController();
+    const timer = setTimeout(() => loadRoster(abort.signal).catch(() => {}), 300);
+    return () => { clearTimeout(timer); abort.abort(); };
+  }, [rosterPage, participantSearch, participantFilterTab]);
+
+  useEffect(() => {
+    if (!paged) return;
+    const abort = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/hackathons/${slug}/certificates?q=${encodeURIComponent(certSearch)}`, { signal: abort.signal });
+        const data = await res.json();
+        if (data.success) setCertificates(data.certificates || []);
+      } catch {}
+    }, 300);
+    return () => { clearTimeout(timer); abort.abort(); };
+  }, [certSearch]);
 
   const refreshAllData = async () => {
     setIsRefreshing(true);
     try {
       const fetches: Promise<Response | null>[] = [
-        fetch(`/api/hackathons/${slug}/participants`),
+        fetch(rosterUrl()),
         fetch(`/api/hackathons/${slug}/certificates`),
         fetch(`/api/hackathons/${slug}/status`),
       ];
@@ -236,8 +270,18 @@ export function AdminControlClient({
       const sData = sRes ? await sRes.json() : { success: false };
       const hData = hRes ? await hRes.json().catch(() => null) : null;
 
-      if (pData.success) setParticipants(pData.participants || []);
+      if (pData.success) {
+        setParticipants(pData.participants || []);
+        if (pData.totals) setRosterMatches(pData.total);
+      }
       if (cData.success) setCertificates(cData.certificates || []);
+      if (pData.success) {
+        setTotals((t) => ({
+          ...t,
+          ...(pData.totals || { all: pData.total }),
+          certificates: cData.total ?? t.certificates,
+        }));
+      }
       if (sData.success) setStatus(sData.status);
       if (hData?.success && Array.isArray(hData.proposals)) {
         setHostProposals(hData.proposals);
@@ -322,7 +366,7 @@ export function AdminControlClient({
   const handleStatusChange = async (newStatus: string) => {
     if (newStatus === "COMPLETED") {
       const confirmClose = window.confirm(
-        `Finalizing and closing this hackathon will AUTOMATICALLY generate and issue official Participation Certificates and Visa Stamps to all ${participants.length} registered participants. Proceed?`
+        `Finalizing and closing this hackathon will AUTOMATICALLY generate and issue official Participation Certificates and Visa Stamps to all ${totals.all} registered participants. Proceed?`
       );
       if (!confirmClose) return;
     }
@@ -422,7 +466,7 @@ export function AdminControlClient({
   };
 
   // Filtered participants
-  const filteredParticipants = participants.filter((p) => {
+  const filteredParticipants = paged ? participants : participants.filter((p) => {
     const q = participantSearch.toLowerCase();
     const matchesSearch =
       p.name.toLowerCase().includes(q) ||
@@ -448,9 +492,9 @@ export function AdminControlClient({
       c.awardTitle.toLowerCase().includes(certSearch.toLowerCase())
   );
 
-  const soloCount = participants.filter((p) => !p.teamCode && !p.teamName).length;
-  const teamCount = participants.filter((p) => !!p.teamCode || !!p.teamName).length;
-  const submissionCount = participants.filter((p) => !!p.submission).length;
+  const soloCount = totals.solo;
+  const teamCount = totals.team;
+  const submissionCount = totals.submitted;
 
   return (
     <div className="min-h-screen bg-[#070512] text-white py-10 px-4 sm:px-6">
@@ -504,7 +548,7 @@ export function AdminControlClient({
                 Hackathon Lifecycle Control
               </h2>
               <p className="text-xs text-[#8e88b8] mt-0.5">
-                Control the sprint phase. Closing the hackathon automatically issues official certificates to all {participants.length} builders.
+                Control the sprint phase. Closing the hackathon automatically issues official certificates to all {totals.all} builders.
               </p>
             </div>
 
@@ -616,7 +660,7 @@ export function AdminControlClient({
             <div>
               <h2 className="text-lg font-bold text-white flex items-center gap-2">
                 <Users className="w-5 h-5 text-[#C6FF3D]" />
-                Registered Participants & Squads ({participants.length})
+                Registered Participants & Squads ({totals.all})
               </h2>
               <p className="text-xs text-[#8e88b8] mt-0.5">
                 Complete live directory of all Solo builders, Squad Captains, and Squad Members registered in this hackathon.
@@ -638,7 +682,7 @@ export function AdminControlClient({
               <input
                 type="text"
                 value={participantSearch}
-                onChange={(e) => setParticipantSearch(e.target.value)}
+                onChange={(e) => { setParticipantSearch(e.target.value); setRosterPage(1); }}
                 placeholder="Search builder, email, squad, ticket..."
                 className="w-full h-9 pl-9 pr-3 rounded-xl bg-[#161233] border border-[#2c2459] text-xs text-white placeholder:text-[#5d5687] focus:outline-none focus:border-[#7C5CFF]"
               />
@@ -648,17 +692,17 @@ export function AdminControlClient({
           {/* Filter Tabs */}
           <div className="flex flex-wrap gap-2 mb-4 font-mono text-xs">
             <button
-              onClick={() => setParticipantFilterTab("all")}
+              onClick={() => { setParticipantFilterTab("all"); setRosterPage(1); }}
               className={`px-3 py-1.5 rounded-lg font-bold transition-all ${
                 participantFilterTab === "all"
                   ? "bg-[#7C5CFF] text-white shadow-sm"
                   : "bg-[#161233] text-[#8e88b8] hover:text-white"
               }`}
             >
-              ALL BUILDERS ({participants.length})
+              ALL BUILDERS ({totals.all})
             </button>
             <button
-              onClick={() => setParticipantFilterTab("solo")}
+              onClick={() => { setParticipantFilterTab("solo"); setRosterPage(1); }}
               className={`px-3 py-1.5 rounded-lg font-bold transition-all ${
                 participantFilterTab === "solo"
                   ? "bg-[#7C5CFF] text-white shadow-sm"
@@ -668,7 +712,7 @@ export function AdminControlClient({
               SOLO BUILDERS ({soloCount})
             </button>
             <button
-              onClick={() => setParticipantFilterTab("team")}
+              onClick={() => { setParticipantFilterTab("team"); setRosterPage(1); }}
               className={`px-3 py-1.5 rounded-lg font-bold transition-all ${
                 participantFilterTab === "team"
                   ? "bg-[#7C5CFF] text-white shadow-sm"
@@ -678,7 +722,7 @@ export function AdminControlClient({
               SQUADS & TEAMS ({teamCount})
             </button>
             <button
-              onClick={() => setParticipantFilterTab("submitted")}
+              onClick={() => { setParticipantFilterTab("submitted"); setRosterPage(1); }}
               className={`px-3 py-1.5 rounded-lg font-bold transition-all ${
                 participantFilterTab === "submitted"
                   ? "bg-[#7C5CFF] text-white shadow-sm"
@@ -813,6 +857,13 @@ export function AdminControlClient({
               </tbody>
             </table>
           </div>
+          {paged && (
+            <div className="flex items-center justify-end gap-3 mt-3 font-mono text-[11px] text-[#8e88b8]">
+              <span>{rosterMatches} match · page {rosterPage} of {pageCount}</span>
+              <button type="button" disabled={rosterPage <= 1} onClick={() => setRosterPage((p) => p - 1)} className="px-3 h-8 rounded-lg bg-[#161233] disabled:opacity-40">Previous</button>
+              <button type="button" disabled={rosterPage >= pageCount} onClick={() => setRosterPage((p) => p + 1)} className="px-3 h-8 rounded-lg bg-[#161233] disabled:opacity-40">Next</button>
+            </div>
+          )}
         </div>
 
         {/* Section 2b: Project submissions, with the registrant's email */}
@@ -821,10 +872,10 @@ export function AdminControlClient({
             <div>
               <h2 className="text-lg font-bold text-white flex items-center gap-2">
                 <GitPullRequest className="w-5 h-5 text-[#C6FF3D]" />
-                Project Submissions ({projects.length})
+                Project Submissions ({totals.projects})
               </h2>
               <p className="text-xs text-[#8e88b8] mt-0.5">
-                Every project with the submitter&apos;s registered email and their squad&apos;s emails. Projects not linked to a registration are flagged.
+                Every project with the submitter&apos;s registered email and their squad&apos;s emails. Projects not linked to a registration are flagged.{totals.projects > projects.length ? ` Showing the newest ${projects.length}; Export CSV has them all.` : ""}
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -932,7 +983,7 @@ export function AdminControlClient({
               {/* Participant selector */}
               <div>
                 <label className="block text-xs font-semibold text-[#8e88b8] uppercase tracking-wider mb-1.5">
-                  Select Participant / Squad ({participants.length} Available)
+                  Select Participant / Squad ({paged ? "from the roster page above" : `${participants.length} Available`})
                 </label>
                 <select
                   value={selectedTicket}
@@ -941,6 +992,9 @@ export function AdminControlClient({
                   required
                 >
                   <option value="">-- Choose Builder or Team --</option>
+                  {selectedTicket && !participants.some((p) => p.ticketNumber === selectedTicket) && (
+                    <option value={selectedTicket}>{selectedTicket}</option>
+                  )}
                   {participants.map((p) => (
                     <option key={p.ticketNumber} value={p.ticketNumber}>
                       {p.name} ({p.ticketNumber}) {p.teamName ? `· Squad: ${p.teamName}` : "· Solo"}
@@ -1032,7 +1086,7 @@ export function AdminControlClient({
             <div>
               <h2 className="text-lg font-bold text-white flex items-center gap-2">
                 <Award className="w-5 h-5 text-[#C6FF3D]" />
-                Issued Credentials & Certificates ({certificates.length})
+                Issued Credentials & Certificates ({totals.certificates})
               </h2>
               <p className="text-xs text-[#8e88b8] mt-0.5">
                 Live directory of tamper-proof certificates generated for this hackathon.
@@ -1042,7 +1096,7 @@ export function AdminControlClient({
             <div className="flex flex-col items-start gap-1.5">
               <button
                 onClick={emailAllCertificates}
-                disabled={mailRun.running || certificates.length === 0}
+                disabled={mailRun.running || totals.certificates === 0}
                 className="px-3.5 h-9 rounded-xl bg-[#C6FF3D] hover:bg-[#d6ff6b] disabled:opacity-40 text-[#1A1440] font-mono text-[11px] font-black flex items-center gap-1.5"
               >
                 {mailRun.running ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Mail className="w-3.5 h-3.5" />}

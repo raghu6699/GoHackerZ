@@ -72,7 +72,7 @@ export function Footer() {
             <div className="col-span-2 sm:col-span-3 md:col-span-1">
               <Logo light className="mb-2" />
               <p className="text-[#D4CEF5] text-[13px] sm:text-[15px] leading-relaxed max-w-[260px]">
-                Engineering essays and teardowns from the builders who ship.
+                Engineering blogs and teardowns from the builders who ship.
               </p>
             </div>
             {cols.map((c) => (

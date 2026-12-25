@@ -1,3 +1,6 @@
+import { isDbAvailable } from "@/lib/prisma";
+import { getRosterPage, getRosterTotals, getCertificateOverview, getSubmissionPage } from "@/lib/scale-queries";
+import { toProjectRow } from "@/lib/project-row";
 import React from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -19,6 +22,49 @@ export const revalidate = 0;
 export const metadata = {
   title: "Hackathon Admin Control & Awards Studio | RepoRally",
 };
+
+/** The first page of each list. The studio fetches the rest as the organizer searches. */
+async function loadStudio(slug: string, hackathonId: string) {
+  if (isDbAvailable()) {
+    const [roster, counts, certs, projects] = await Promise.all([
+      getRosterPage(slug),
+      getRosterTotals(slug),
+      getCertificateOverview(slug),
+      getSubmissionPage(slug, 1, 200),
+    ]);
+    return {
+      participants: roster.participants,
+      certificates: certs.certificates,
+      projectRows: projects.submissions.map((sub) => toProjectRow(sub, projects.contacts.get(sub.id))),
+      totals: { ...counts, certificates: certs.total, projects: projects.total },
+    };
+  }
+
+  // Local runs without a database.
+  const participants = await getParticipantsForHackathon(slug);
+  const certificates = await getCertificatesForHackathon(slug);
+  const submissions = await getAllSubmissions(hackathonId);
+  const byTicket = new Map(participants.map((p) => [p.ticketNumber, p]));
+  const projectRows = submissions.map((sub) => {
+    const owner = sub.ticketNumber ? byTicket.get(sub.ticketNumber) : undefined;
+    const squad = owner?.teamCode ? participants.filter((p) => p.teamCode === owner.teamCode) : owner ? [owner] : [];
+    return toProjectRow(sub, owner && { email: owner.email, memberEmails: squad.map((m) => m.email), name: owner.name, teamName: owner.teamName });
+  });
+  const inTeam = participants.filter((p) => !!p.teamCode || !!p.teamName).length;
+  return {
+    participants,
+    certificates,
+    projectRows,
+    totals: {
+      all: participants.length,
+      solo: participants.length - inTeam,
+      team: inTeam,
+      submitted: participants.filter((p) => !!p.submission).length,
+      certificates: certificates.length,
+      projects: projectRows.length,
+    },
+  };
+}
 
 export default async function HackathonAdminPage({ params, searchParams }: AdminPageProps) {
   const { slug } = await params;
@@ -70,36 +116,7 @@ export default async function HackathonAdminPage({ params, searchParams }: Admin
     );
   }
 
-  const participants = await getParticipantsForHackathon(slug);
-  const certificates = await getCertificatesForHackathon(slug);
-  const submissions = await getAllSubmissions(hackathon.id);
-
-  // Every project, with the registrant's email and their squad's emails, so an
-  // organizer can always reach the people behind a project (even if the project
-  // is not linked to a registration).
-  const byTicket = new Map(participants.map((p) => [p.ticketNumber, p]));
-  const projectRows = submissions.map((sub) => {
-    const owner = sub.ticketNumber ? byTicket.get(sub.ticketNumber) : undefined;
-    const squad = owner?.teamCode ? participants.filter((p) => p.teamCode === owner.teamCode) : owner ? [owner] : [];
-    return {
-      id: sub.id,
-      title: sub.title,
-      tagline: sub.tagline,
-      repoUrl: sub.repoUrl,
-      demoUrl: sub.demoUrl,
-      videoUrl: sub.videoUrl,
-      pitchDeckUrl: sub.pitchDeckUrl || sub.gammaUrl,
-      buildLogUrl: sub.buildLogUrl,
-      trackId: sub.trackId,
-      teamName: sub.teamName || owner?.teamName,
-      createdAt: sub.createdAt,
-      ticketNumber: sub.ticketNumber,
-      submitterName: owner?.name || sub.authorName,
-      email: owner?.email,
-      memberEmails: squad.map((m) => m.email).filter(Boolean) as string[],
-      linked: !!owner,
-    };
-  });
+  const { participants, certificates, projectRows, totals } = await loadStudio(slug, hackathon.id);
 
   return (
     <AdminControlClient
@@ -109,6 +126,7 @@ export default async function HackathonAdminPage({ params, searchParams }: Admin
       participants={participants}
       initialCertificates={certificates}
       submissions={projectRows}
+      totals={totals}
       isSuperAdmin={isSuper}
       hostEmail={hackathon.hostEmail}
     />

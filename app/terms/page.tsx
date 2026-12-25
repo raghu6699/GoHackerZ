@@ -41,7 +41,7 @@ export default function TermsPage() {
               <span>Author Ownership</span>
             </div>
             <p className="mt-2.5 text-sm leading-relaxed text-[#ded8ff]">
-              You retain full ownership and copyright of the original code, essays, and diagrams you write and publish on RepoRally.
+              You retain full ownership and copyright of the original code, blogs, and diagrams you write and publish on RepoRally.
             </p>
           </div>
 
@@ -130,7 +130,7 @@ export default function TermsPage() {
             <span>4. Disclaimers & Limitation of Liability</span>
           </h2>
           <div className="mt-4 p-5 rounded-2xl border-2 border-ink bg-bg/50 dark:bg-[#1a1533] text-sm text-muted leading-relaxed">
-            RepoRally is provided on an &quot;AS IS&quot; and &quot;AS AVAILABLE&quot; basis without warranties of any kind. Code samples and technical architectures published by authors are shared for educational purposes. RepoRally is not liable for production downtime, code bugs, or lost data resulting from the implementation of technical advice contained in published essays.
+            RepoRally is provided on an &quot;AS IS&quot; and &quot;AS AVAILABLE&quot; basis without warranties of any kind. Code samples and technical architectures published by authors are shared for educational purposes. RepoRally is not liable for production downtime, code bugs, or lost data resulting from the implementation of technical advice contained in published blogs.
           </div>
         </section>
 

@@ -21,7 +21,7 @@ types.
 | `/` | Home feed — hero, featured headliner, fresh drops, trending, topics, newsletter |
 | `/article/[slug]` | Article reader — byline, clap/save actions, styled body, author card, related |
 | `/topic/[slug]` | Topic page — header, topic switcher, filtered grid |
-| `/writer/[username]` | Writer profile — bio, stats, their essays |
+| `/writer/[username]` | Writer profile — bio, stats, their blogs |
 | `/write` | Distraction-free editor with a **live playful preview** |
 | `/signin` · `/signup` | Auth screens (magic-link demo, social buttons) |
 | `*` | Custom playful 404 |

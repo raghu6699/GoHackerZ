@@ -1,10 +1,8 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ArticlesExplorer } from "@/components/ArticlesExplorer";
 import { WriterProfileHeader } from "@/components/WriterProfileHeader";
 import {
-  getAllAuthors,
   getAuthor,
   getArticlesByAuthor,
   preloadCardData,
@@ -54,7 +52,6 @@ export default async function WriterPage({
   params: Promise<{ username: string }>;
 }) {
   const { username } = await params;
-  const authors = await getAllAuthors();
   const author = await getAuthor(username);
   if (!author) notFound();
 
@@ -96,23 +93,8 @@ export default async function WriterPage({
       {/* profile header with interactive follow toast */}
       <WriterProfileHeader author={author} totalReactions={totalReactions} />
 
-      {/* other writers */}
-      <div className="flex gap-2.5 flex-wrap mb-10">
-        {authors.map((a) => (
-          <Link
-            key={a.username}
-            href={`/writer/${a.username}`}
-            className={`chip ${
-              a.username === author.username ? "bg-purple text-white" : "bg-card text-ink"
-            }`}
-          >
-            {a.name}
-          </Link>
-        ))}
-      </div>
-
       <h2 className="text-[28px] font-bold mb-6">
-        Essays by {author.name.split(" ")[0]}
+        Blogs by {author.name.split(" ")[0]}
       </h2>
       {posts.length > 0 ? (
         <ArticlesExplorer
@@ -120,12 +102,12 @@ export default async function WriterPage({
           authors={Object.fromEntries(cardData.authors)}
           topics={Object.fromEntries(cardData.topics)}
           showTopicFilter={true}
-          searchPlaceholder={`Search essays by ${author.name.split(" ")[0]}…`}
-          emptyMessage={`No essays by ${author.name.split(" ")[0]} match your filter.`}
+          searchPlaceholder={`Search blogs by ${author.name.split(" ")[0]}…`}
+          emptyMessage={`No blogs by ${author.name.split(" ")[0]} match your filter.`}
         />
       ) : (
         <div className="card p-10 text-center text-[18px] font-semibold">
-          No published essays yet.
+          No published blogs yet.
         </div>
       )}
     </div>

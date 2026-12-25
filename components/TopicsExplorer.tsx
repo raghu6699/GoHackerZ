@@ -143,7 +143,7 @@ export function TopicsExplorer({ topics }: { topics: TopicItem[] }) {
                 {topic.description}
               </p>
               <div className="mt-5 inline-flex rounded-full border-2 border-ink bg-lime px-3 py-1 text-xs font-bold uppercase text-[#1A1440]">
-                {count} {count === 1 ? "essay" : "essays"}
+                {count} {count === 1 ? "blog" : "blogs"}
               </div>
             </Link>
           ))}

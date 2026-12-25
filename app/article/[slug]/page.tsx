@@ -44,7 +44,7 @@ function formatMetaTitle(rawTitle: string): string {
 
 function formatMetaDescription(rawDek: string): string {
   const clean = (rawDek || "").trim().replace(/\s+/g, " ");
-  if (!clean) return "Honest engineering essays and post-mortems on RepoRally.";
+  if (!clean) return "Honest engineering blogs and post-mortems on RepoRally.";
   if (clean.length <= 120) return clean;
   return `${clean.slice(0, 117).replace(/\s+\S*$/, "")}…`;
 }
@@ -245,7 +245,7 @@ export default async function ArticlePage({
               {isOwner && (
                 <div className="flex items-center gap-2">
                   <Link href={`/write?edit=${article.slug}`} className="btn btn-sm">
-                    Edit Essay ✎
+                    Edit Blog ✎
                   </Link>
                   <DeleteArticleButton slug={article.slug} title={article.title} />
                 </div>

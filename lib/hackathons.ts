@@ -1,5 +1,7 @@
 import fs from "fs";
 import path from "path";
+import { randomCode, newId } from "./ids";
+import { cached } from "./cache";
 import { getCuratedEvent, CURATED_EVENTS } from "./curated-events";
 import { resolveHackathonStatus } from "./submission-window";
 
@@ -339,6 +341,7 @@ import { prisma, isDbAvailable } from "./prisma";
 import {
   loadPersistedParticipants,
   persistParticipant,
+  cacheParticipant,
   persistParticipantToDb,
   getPersistedParticipantByTicket,
   persistTeam,
@@ -411,19 +414,13 @@ const hackathonStore = globalForHackathons.hackathonStore!;
 
 // Generate clean unique ticket ID (e.g. GH-2026-A82F)
 export function generateTicketNumber(): string {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  let code = "";
-  for (let i = 0; i < 4; i++) {
-    code += chars.charAt(Math.floor(Math.random() * chars.length));
-  }
-  return `GH-2026-${code}`;
+  return `GH-2026-${randomCode(8)}`;
 }
 
 // Generate team invite code (e.g. HACK-7X9B)
 export function generateTeamCode(teamName: string): string {
   const prefix = teamName.replace(/[^A-Za-z0-9]/g, "").slice(0, 4).toUpperCase() || "TEAM";
-  const rand = Math.floor(1000 + Math.random() * 9000);
-  return `${prefix}-${rand}`;
+  return `${prefix}-${randomCode(6)}`;
 }
 
 const HACKATHONS_FILE = path.join(process.cwd(), "data", "hackathons.json");
@@ -461,23 +458,23 @@ export function savePersistedCustomHackathon(hackathon: HackathonData): void {
  * per-instance memory, which is empty on serverless — so real registrations
  * never showed up.
  */
+// Counting tens of thousands of rows on every page view is what a short cache is for.
+const getHackathonPhase = cached(
+  (id: string, baseSlug: string, slug: string, clean: string) =>
+    prisma.hackathon.findFirst({
+      where: { OR: [{ id }, { slug: baseSlug }, { slug }, { slug: clean }, { id: `gh-${clean}` }] },
+      select: { status: true, _count: { select: { participants: true, teams: true } } },
+    }),
+  "hackathon-phase",
+  15
+);
+
 export async function getHackathonBySlug(slug: string): Promise<HackathonData | null> {
   const base = await loadHackathonBySlug(slug);
   if (!base || !isDbAvailable()) return base;
   try {
     const clean = slug.replace(/^gh-/, "");
-    const row = await prisma.hackathon.findFirst({
-      where: {
-        OR: [
-          { id: base.id },
-          { slug: base.slug },
-          { slug },
-          { slug: clean },
-          { id: `gh-${clean}` },
-        ],
-      },
-      select: { status: true, _count: { select: { participants: true, teams: true } } },
-    });
+    const row = await getHackathonPhase(base.id, base.slug, slug, clean);
     if (row) {
       return {
         ...base,
@@ -1090,7 +1087,7 @@ export async function registerBuilder(params: {
 
   let participant: HackathonParticipant = {
     ...(existing || {}),
-    id: existing ? existing.id : `part-${Date.now()}`,
+    id: existing ? existing.id : newId("part"),
     hackathonId: params.hackathonId,
     ticketNumber,
     name: params.name.trim() || (existing ? existing.name : "Builder"),
@@ -1107,8 +1104,8 @@ export async function registerBuilder(params: {
   };
 
   // 1. Initial participant save
-  persistParticipant(participant);
-  await persistParticipantToDb(participant);
+  cacheParticipant(participant);
+  await persistParticipantToDb(participant, { strict: true });
   memoryStore.participants.set(ticketNumber, participant);
 
   // 2. Handle team formation
@@ -1143,8 +1140,8 @@ export async function registerBuilder(params: {
   }
 
   // 3. Final synchronization with squad state
-  persistParticipant(participant);
-  await persistParticipantToDb(participant);
+  cacheParticipant(participant);
+  await persistParticipantToDb(participant, { strict: true });
   memoryStore.participants.set(ticketNumber, participant);
 
   return participant;
@@ -1166,7 +1163,7 @@ export async function submitProject(params: {
   techStack: string[];
 }): Promise<HackathonSubmission> {
   const participant = await getParticipantByTicket(params.ticketNumber);
-  const subId = `sub-${Date.now()}`;
+  const subId = newId("sub");
 
   const submission: HackathonSubmission = {
     id: subId,
@@ -1192,9 +1189,28 @@ export async function submitProject(params: {
   hackathonStore.submissions.set(subId, submission);
 
   // Persist submission to Postgres DB, disk, memory, and sync to squad teammates
-  await persistSubmission(submission);
+  await persistSubmission(submission, { strict: true });
 
   return submission;
+}
+
+/** Every id an event's rows may be filed under. Never another event's. */
+async function submissionEventIds(hackathonId: string): Promise<Set<string>> {
+  const clean = hackathonId.replace(/^gh-/, "");
+  // Proposal-built events carry a different id than their database row.
+  const ids = new Set<string>([hackathonId, clean, `gh-${clean}`]);
+  if (isDbAvailable()) {
+    try {
+      const row = await prisma.hackathon.findFirst({
+        where: { OR: [{ id: hackathonId }, { id: `gh-${clean}` }, { slug: clean }, { slug: hackathonId }] },
+        select: { id: true },
+      });
+      if (row) ids.add(row.id);
+    } catch (e) {
+      console.warn("[getAllSubmissions] id resolve notice:", e);
+    }
+  }
+  return ids;
 }
 
 export async function getAllSubmissions(hackathonId?: string): Promise<HackathonSubmission[]> {
@@ -1208,7 +1224,9 @@ export async function getAllSubmissions(hackathonId?: string): Promise<Hackathon
   // Check DB
   if (isDbAvailable()) {
     try {
+      const eventIds = hackathonId ? await submissionEventIds(hackathonId) : null;
       const dbSubs = await prisma.hackathonSubmission.findMany({
+        where: eventIds ? { hackathonId: { in: [...eventIds] } } : undefined,
         include: { participant: true, team: true },
         orderBy: { createdAt: "desc" },
       });
@@ -1242,21 +1260,7 @@ export async function getAllSubmissions(hackathonId?: string): Promise<Hackathon
   const list = Array.from(map.values());
   if (hackathonId) {
     const clean = hackathonId.replace(/^gh-/, "");
-    // Resolve the database id for this event (proposal-built events carry a
-    // different id than their database row), then match STRICTLY. Never let
-    // another event's projects bleed in.
-    const ids = new Set<string>([hackathonId, clean, `gh-${clean}`]);
-    if (isDbAvailable()) {
-      try {
-        const row = await prisma.hackathon.findFirst({
-          where: { OR: [{ id: hackathonId }, { id: `gh-${clean}` }, { slug: clean }, { slug: hackathonId }] },
-          select: { id: true },
-        });
-        if (row) ids.add(row.id);
-      } catch (e) {
-        console.warn("[getAllSubmissions] id resolve notice:", e);
-      }
-    }
+    const ids = await submissionEventIds(hackathonId);
     const legacyFlagship = clean === "shipathon-2026" || clean === "shipathon";
     return list.filter(
       (s) =>

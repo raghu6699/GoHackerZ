@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { getHackathonBySlug, getAllSubmissions } from "@/lib/hackathons";
+import { getHackathonBySlug } from "@/lib/hackathons";
+import { getShowcasePage } from "@/lib/public-submissions";
 import { Trophy, Code2, ExternalLink, Video, Presentation, Sparkles, ArrowLeft } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -24,17 +25,21 @@ export async function generateMetadata({
 
 export default async function HackathonSubmissionsPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ page?: string }>;
 }) {
   const { slug } = await params;
+  const page = Math.max(1, Number((await searchParams).page) || 1);
   const hackathon = await getHackathonBySlug(slug);
 
   if (!hackathon) {
     notFound();
   }
 
-  const submissions = await getAllSubmissions(hackathon.id);
+  const { submissions, total, pageSize } = await getShowcasePage(slug, hackathon.id, page);
+  const pages = Math.max(1, Math.ceil(total / pageSize));
 
   return (
     <div className="min-h-screen py-8 sm:py-14">
@@ -49,7 +54,7 @@ export default async function HackathonSubmissionsPage({
             BACK TO EVENT OVERVIEW
           </Link>
           <span className="inline-flex items-center rounded-full border border-ink/20 bg-lime px-3 py-1 font-mono text-xs font-bold text-[#1A1440]">
-            {submissions.length} PROJECTS SUBMITTED
+            {total} PROJECTS SUBMITTED
           </span>
         </div>
 
@@ -196,6 +201,13 @@ export default async function HackathonSubmissionsPage({
               </div>
             ))}
           </div>
+        )}
+        {pages > 1 && (
+          <nav aria-label="Project pages" className="flex items-center justify-center gap-4 font-mono text-xs font-bold">
+            {page > 1 && <Link href={`/hackathons/${slug}/submissions?page=${page - 1}`} className="hover:text-purple">← NEWER</Link>}
+            <span className="text-muted">PAGE {page} OF {pages}</span>
+            {page < pages && <Link href={`/hackathons/${slug}/submissions?page=${page + 1}`} className="hover:text-purple">OLDER →</Link>}
+          </nav>
         )}
       </div>
     </div>

@@ -1,10 +1,11 @@
 import { normalizeBuildLogUrl } from "@/lib/build-log";
 import { NextResponse } from "next/server";
-import { submitProject, getHackathonBySlug, getAllSubmissions, getParticipantByTicket } from "@/lib/hackathons";
+import { submitProject, getHackathonBySlug, getParticipantByTicket } from "@/lib/hackathons";
 import { prisma } from "@/lib/prisma";
 import { requireTicketOwner } from "@/lib/ticket-auth";
 import { getSubmissionWindow } from "@/lib/submission-window";
 import { getCurrentDbUser } from "@/lib/profile";
+import { getShowcasePage } from "@/lib/public-submissions";
 import { canUserManageHackathon } from "@/lib/admin-auth";
 
 export const dynamic = "force-dynamic";
@@ -175,7 +176,9 @@ export async function GET(
     const { searchParams } = new URL(req.url);
     const ticketParam = searchParams.get("ticket");
 
-    const submissions = await getAllSubmissions(hackathon.id);
+    // A page of the showcase; a ticket's own project is looked up directly below.
+    const page = Math.max(1, Number(searchParams.get("page")) || 1);
+    const { submissions } = await getShowcasePage(slug, hackathon.id, page);
 
     if (ticketParam) {
       const clean = ticketParam.trim().toUpperCase();

@@ -8,7 +8,7 @@ export const revalidate = 0;
 
 export const metadata: Metadata = {
   title: "Read",
-  description: "Browse the latest practical essays from RepoRally.",
+  description: "Browse the latest practical blogs from RepoRally.",
 };
 
 export default async function ReadPage() {
@@ -22,7 +22,7 @@ export default async function ReadPage() {
     <div className="wrap py-10 sm:py-14">
       <header className="mb-8 rounded-3xl border-2 border-ink bg-card p-6 shadow-pop-lg sm:p-10">
         <div className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-purple">Read</div>
-        <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-6xl">Fresh essays from the engineering frontier.</h1>
+        <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-6xl">Fresh blogs from the engineering frontier.</h1>
         <p className="mt-4 max-w-2xl text-lg text-muted">
           Postmortems, architecture decisions, database trade-offs, systems thinking, and AI work from people who ship in production.
         </p>
@@ -34,8 +34,8 @@ export default async function ReadPage() {
         topics={Object.fromEntries(cardData.topics)}
         showTopicFilter={true}
         allTopicsList={allTopics}
-        searchPlaceholder="Search feed essays by keyword, topic, or author…"
-        emptyMessage="No essays found matching your filter in the feed."
+        searchPlaceholder="Search feed blogs by keyword, topic, or author…"
+        emptyMessage="No blogs found matching your filter in the feed."
       />
 
       <div className="mt-12 text-center">

@@ -17,7 +17,7 @@ export default function ManifestoPage() {
         </p>
 
         <p className="mt-6 text-lg leading-relaxed text-muted">
-          We publish essays that value measurement over vibes, craft over buzzwords, and clarity over cleverness. We are interested in how software actually gets shipped, maintained, and improved over years — not in the polished myth of the perfect technical debut.
+          We publish blogs that value measurement over vibes, craft over buzzwords, and clarity over cleverness. We are interested in how software actually gets shipped, maintained, and improved over years — not in the polished myth of the perfect technical debut.
         </p>
       </article>
     </div>

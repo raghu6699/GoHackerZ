@@ -22,7 +22,7 @@ export default async function WritePage({
       <div className="wrap max-w-5xl py-12">
         <div className="rounded-3xl border-2 border-ink bg-card p-6 sm:p-10 shadow-pop-lg">
           <div className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-purple">Write for RepoRally</div>
-          <h1 className="mt-4 text-4xl font-bold tracking-tight sm:text-6xl">Write the kind of engineering essay people actually save.</h1>
+          <h1 className="mt-4 text-4xl font-bold tracking-tight sm:text-6xl">Write the kind of engineering blog people actually save.</h1>
           <p className="mt-5 max-w-2xl text-lg text-muted">
             We publish practical, field-tested writing: architecture decisions, incident reviews, database trade-offs, AI systems, Rust, and the messy realities of shipping complicated software.
           </p>
@@ -37,7 +37,7 @@ export default async function WritePage({
             <h2 className="text-2xl font-bold">What we publish</h2>
             <ul className="mt-4 space-y-3 text-muted">
               <li>• Postmortems and incident write-ups with real trade-offs.</li>
-              <li>• Architecture essays about monoliths, distributed systems, and refactors.</li>
+              <li>• Architecture blogs about monoliths, distributed systems, and refactors.</li>
               <li>• Databases, performance tuning, and observability stories worth sharing.</li>
               <li>• AI engineering and tool-making from people shipping in the real world.</li>
             </ul>

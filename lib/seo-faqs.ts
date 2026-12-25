@@ -4,7 +4,7 @@ export type Faq = { q: string; a: string };
 export const SITE_FAQS: Faq[] = [
   {
     q: "What is RepoRally?",
-    a: "RepoRally is a free publishing platform and hackathon home for software builders. Developers publish engineering essays, build logs and post-mortems, and join community hackathons with verifiable certificates.",
+    a: "RepoRally is a free publishing platform and hackathon home for software builders. Developers publish engineering blogs, build logs and post-mortems, and join community hackathons with verifiable certificates.",
   },
   {
     q: "Is RepoRally free to use?",

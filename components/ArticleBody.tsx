@@ -1,4 +1,5 @@
 import { codeToHtml } from "shiki";
+import { cached } from "@/lib/cache";
 import type { Block } from "@/lib/data";
 import { parseInline } from "@/lib/content";
 import { CopyCodeButton } from "./CopyCodeButton";
@@ -79,7 +80,7 @@ function Inline({
   );
 }
 
-async function highlightCode(
+async function renderCode(
   code: string,
   lang: string
 ): Promise<string | null> {
@@ -94,6 +95,10 @@ async function highlightCode(
     }
   }
 }
+
+// Highlighting is the most CPU-hungry part of an article, and a given snippet
+// always renders the same way, so do it once rather than on every read.
+const highlightCode = cached(renderCode, "shiki-github-dark-v1", 60 * 60 * 24 * 30);
 
 export async function ArticleBody({ content }: { content: Block[] }) {
   // Pre-render syntax highlighting server-side (zero client JS).
