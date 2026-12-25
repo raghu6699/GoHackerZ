@@ -362,3 +362,16 @@ export function serializeTiptapDoc(doc: TiptapNode): string {
   return out.join("\n\n");
 }
 
+
+/** Opening text of a post, for cards whose author left the summary empty. */
+export function excerpt(blocks: Block[] | null | undefined): string {
+  const text = (blocks ?? [])
+    .map((b) => (b.type === "p" || b.type === "quote" ? b.text : ""))
+    .join(" ");
+  return parseInline(text)
+    .map((t) => (t.t === "footref" ? "" : t.v))
+    .join("")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 180);
+}

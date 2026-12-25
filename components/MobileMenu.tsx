@@ -90,7 +90,7 @@ export function MobileMenu() {
     "Writer";
 
   return (
-    <div className="md:hidden">
+    <div className="xl:hidden">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
@@ -106,14 +106,14 @@ export function MobileMenu() {
         <>
           {/* Backdrop overlay */}
           <div
-            className="fixed inset-0 top-[57px] bg-ink/60 backdrop-blur-sm z-40"
+            className="fixed inset-0 top-[57px] md:top-[71px] bg-ink/60 backdrop-blur-sm z-40"
             onClick={() => setOpen(false)}
           />
 
           {/* Solid Full-Width Dropdown Sheet */}
           <div
             id="mobile-menu-dropdown"
-            className="fixed left-0 right-0 top-[57px] bg-card border-b-2 border-ink shadow-2xl z-50 p-5 anim-pop max-h-[85vh] overflow-y-auto"
+            className="fixed left-0 right-0 top-[57px] md:top-[71px] bg-card border-b-2 border-ink shadow-2xl z-50 p-5 anim-pop max-h-[85vh] overflow-y-auto"
           >
             <nav className="flex flex-col gap-2.5" aria-label="Mobile Navigation Menu">
               {/* If user is logged in, show user info header & quick profile links */}

@@ -26,7 +26,7 @@ export function Nav() {
     <nav className="sticky top-0 z-50 py-2.5 md:py-3.5 bg-bg/95 backdrop-blur-md border-b border-ink/10">
       <div className="wrap flex items-center justify-between gap-3 md:gap-6">
         <Logo />
-        <div className="hidden md:flex items-center gap-1 ml-2">
+        <div className="hidden xl:flex items-center gap-1 ml-2">
           {links.map((l) => {
             const isActive =
               l.href === "/"
@@ -37,7 +37,7 @@ export function Nav() {
               <Link
                 key={l.label}
                 href={l.href}
-                className={`relative inline-flex items-center gap-1.5 text-[14.5px] font-semibold px-3 py-1.5 rounded-xl border-2 transition-all ${
+                className={`relative inline-flex items-center gap-1.5 whitespace-nowrap text-[14.5px] font-semibold px-3 py-1.5 rounded-xl border-2 transition-all ${
                   isActive
                     ? "bg-card border-ink text-purple shadow-pop-sm"
                     : "border-transparent text-ink hover:bg-card hover:border-ink hover:shadow-pop-sm"
@@ -62,7 +62,7 @@ export function Nav() {
           <ThemeToggle />
           <NavAuth />
           <div className="hidden md:flex items-center gap-2.5">
-            <Link href="/write" className="btn btn-purple">
+            <Link href="/write" className="btn btn-purple whitespace-nowrap">
               <span>Start writing</span> <span aria-hidden>✎</span>
             </Link>
           </div>

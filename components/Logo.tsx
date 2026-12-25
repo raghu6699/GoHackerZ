@@ -31,19 +31,21 @@ export function Logo({
 
   const logoSrc = isFooter
     ? "/logo/footer-logo.png" // RepoRally footer logo lockup (LOCKED)
-    : isMark
-    ? "/logo/mark-logo.png" // RepoRally "R" mark
-    : "/logo/header-logo.png"; // RepoRally website header logo
+    : "/logo/mark-logo.png"; // RepoRally "R" mark
 
   const logoContent = (
     <div
       className={`inline-flex items-center transition-transform duration-200 hover:scale-[1.03] active:scale-95 select-none group ${className}`}
     >
-      <img
-        src={logoSrc}
-        alt="RepoRally"
-        className={`${currentHeight} w-auto object-contain rounded-lg`}
-      />
+      {isFooter || isMark ? (
+        <img src={logoSrc} alt="RepoRally" className={`${currentHeight} w-auto object-contain rounded-lg`} />
+      ) : (
+        // Transparent header lockups, one per theme, so the logo never sits in a box.
+        <>
+          <img src="/logo/lockup-on-light.png" alt="RepoRally" className="bg-transparent h-8 md:h-9 w-auto dark:hidden" />
+          <img src="/logo/lockup-on-dark.png" alt="RepoRally" className="bg-transparent h-8 md:h-9 w-auto hidden dark:block" />
+        </>
+      )}
     </div>
   );
 

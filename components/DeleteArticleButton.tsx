@@ -52,7 +52,7 @@ export function DeleteArticleButton({
         <button
           type="button"
           onClick={() => setConfirming(true)}
-          className="btn btn-sm bg-peach/20 hover:bg-peach text-[#8a2b00] border-ink transition-colors"
+          className="btn btn-sm bg-peach/20 hover:bg-peach text-[#8a2b00] dark:text-peach dark:hover:text-[#8a2b00] border-ink transition-colors"
           title="Delete article"
         >
           <Trash2 className="w-4 h-4" />
@@ -61,7 +61,7 @@ export function DeleteArticleButton({
         <button
           type="button"
           onClick={() => setConfirming(true)}
-          className="btn btn-sm bg-peach/20 hover:bg-peach text-[#8a2b00] border-ink font-semibold transition-colors"
+          className="btn btn-sm bg-peach/20 hover:bg-peach text-[#8a2b00] dark:text-peach dark:hover:text-[#8a2b00] border-ink font-semibold transition-colors"
         >
           Delete 🗑️
         </button>

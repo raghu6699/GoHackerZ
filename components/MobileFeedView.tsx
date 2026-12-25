@@ -1,5 +1,6 @@
 "use client";
 
+import { excerpt } from "@/lib/content";
 import { useState } from "react";
 import Link from "next/link";
 import { Avatar } from "./Avatar";
@@ -57,7 +58,7 @@ export function MobileFeedView({
           </h1>
           <p className="text-[14px] leading-relaxed text-muted font-medium mb-4">
             Honest engineering blogs & articles.{" "}
-            <span className="bg-[#C6FF3D] text-[#1A1440] font-bold px-1.5 py-0.5 rounded border border-ink/20">
+            <span className="bg-[#C6FF3D] text-[#1A1440] font-bold px-1.5 py-0.5 rounded border border-ink/20 whitespace-nowrap">
               No sludge, no listicles
             </span>
           </p>
@@ -156,7 +157,7 @@ export function MobileFeedView({
                   </Link>
 
                   <p className="text-[13px] leading-relaxed text-muted line-clamp-2 mb-3">
-                    {article.dek}
+                    {article.dek || excerpt(article.content)}
                   </p>
 
                   <div className="flex items-center justify-between font-mono text-[11px] text-subtle pt-2 border-t border-ink/10">

@@ -1,5 +1,6 @@
 "use client";
 
+import { excerpt } from "@/lib/content";
 import Link from "next/link";
 import { Avatar } from "./Avatar";
 import { QuickSaveButton } from "./QuickSaveButton";
@@ -68,7 +69,7 @@ export function ArticleCardView({
         </h3>
       </Link>
       <p className="text-[13.5px] sm:text-[14px] leading-relaxed text-muted mb-5 flex-1 line-clamp-2">
-        {article.dek}
+        {article.dek || excerpt(article.content)}
       </p>
 
       <div className="flex items-center gap-2.5 pt-3.5 border-t border-ink/10">
