@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Link as LinkIcon, X } from "lucide-react";
 import { formatCount } from "@/lib/data";
@@ -279,6 +279,17 @@ export function ArticleActions({
   };
 
   const [dockVisible, setDockVisible] = useState(true);
+  // The dock stands in for the byline buttons, so it waits until they scroll away.
+  const inlineRef = useRef<HTMLDivElement>(null);
+  const [inlineSeen, setInlineSeen] = useState(true);
+
+  useEffect(() => {
+    const el = inlineRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const watch = new IntersectionObserver(([entry]) => setInlineSeen(entry.isIntersecting));
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
 
   useEffect(() => {
     let lastY = window.scrollY;
@@ -298,7 +309,7 @@ export function ArticleActions({
   return (
     <>
       {/* Standard inline byline buttons */}
-      <div className="flex items-center flex-wrap gap-2 sm:gap-3 relative">
+      <div ref={inlineRef} className="flex items-center flex-wrap gap-2 sm:gap-3 relative">
         <button
           onClick={toggleReaction}
           disabled={busy}
@@ -335,28 +346,29 @@ export function ArticleActions({
 
       {/* Auto-hiding floating mobile reading action dock */}
       <div
+        inert={inlineSeen || !dockVisible}
         className={`sm:hidden fixed bottom-3 left-4 right-4 z-40 px-3 py-2 bg-bg/95 backdrop-blur-lg border-2 border-ink rounded-2xl shadow-pop flex items-center justify-around gap-2 transition-transform duration-300 ${
-          dockVisible ? "translate-y-0" : "translate-y-24"
+          dockVisible && !inlineSeen ? "translate-y-0" : "translate-y-[150%]"
         }`}
       >
         <button
           onClick={toggleReaction}
           disabled={busy}
-          className={`btn btn-sm flex-1 py-2 text-[13px] ${reacted ? "btn-lime" : ""}`}
+          className={`btn btn-sm flex-1 py-2 text-[13px] whitespace-nowrap ${reacted ? "btn-lime" : ""}`}
           aria-pressed={reacted}
         >
           ▲ {formatCount(reactions)}
         </button>
         <a
           href="#comments"
-          className="btn btn-sm flex-1 py-2 text-[13px] text-center"
+          className="btn btn-sm flex-1 py-2 text-[13px] whitespace-nowrap text-center"
         >
           💬 {formatCount(comments)}
         </a>
         <button
           onClick={toggleSave}
           disabled={busy}
-          className={`btn btn-sm flex-1 py-2 text-[13px] ${saved ? "btn-purple" : ""}`}
+          className={`btn btn-sm flex-1 py-2 text-[13px] whitespace-nowrap ${saved ? "btn-purple" : ""}`}
           aria-pressed={saved}
           type="button"
         >
@@ -364,7 +376,7 @@ export function ArticleActions({
         </button>
         <button
           onClick={openShare}
-          className={`btn btn-sm flex-1 py-2 text-[13px] ${
+          className={`btn btn-sm flex-1 py-2 text-[13px] whitespace-nowrap ${
             copied ? "btn-lime font-bold" : ""
           }`}
           type="button"

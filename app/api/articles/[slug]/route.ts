@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { topics } from "@/lib/data";
 import { parseBlocks } from "@/lib/content";
 import { getCurrentDbUser } from "@/lib/profile";
 import { prisma } from "@/lib/prisma";
@@ -42,6 +43,7 @@ export async function PATCH(
   let body: {
     title?: string; dek?: string; content?: unknown;
     body?: string; draft?: boolean;
+    topicSlug?: string;
     coverImage?: string | null; seoTitle?: string | null; seoDescription?: string | null;
     scheduledAt?: string | null; readingTime?: number;
   };
@@ -60,6 +62,21 @@ export async function PATCH(
     data.title = t;
   }
   if (body.dek !== undefined) data.dek = body.dek?.trim() || null;
+  let newTopic: string | undefined;
+  const topicSlug = body.topicSlug?.trim();
+  if (topicSlug && topicSlug !== existing.topic?.slug) {
+    const meta = topics.find((t) => t.slug === topicSlug);
+    const topic =
+      (await prisma.topic.findUnique({ where: { slug: topicSlug }, select: { id: true } })) ??
+      (meta &&
+        (await prisma.topic.create({
+          data: { slug: meta.slug, name: meta.name, emoji: meta.emoji, color: meta.color, description: meta.description },
+          select: { id: true },
+        })));
+    if (!topic) return NextResponse.json({ error: "Unknown topic." }, { status: 400 });
+    data.topicId = topic.id;
+    newTopic = topicSlug;
+  }
   if (body.content !== undefined) data.content = body.content;
   // The editor sends the article text as `body`, the same as POST.
   if (typeof body.body === "string") {
@@ -93,6 +110,7 @@ export async function PATCH(
   await prisma.article.update({ where: { id: existing.id }, data });
   moderateLater(existing.id); // an edit can turn an approved post into spam
   revalidateArticlePaths(slug, existing.topic?.slug, existing.author?.username);
+  if (newTopic) revalidateArticlePaths(slug, newTopic);
   return NextResponse.json({ ok: true });
 }
 

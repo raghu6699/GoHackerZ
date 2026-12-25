@@ -13,6 +13,9 @@ vi.mock("@/lib/prisma", () => ({
       })),
       update: (args: unknown) => update(args),
     },
+    topic: {
+      findUnique: vi.fn(async ({ where }: { where: { slug: string } }) => (where.slug === "rust" ? { id: "t-rust" } : null)),
+    },
   },
 }));
 vi.mock("@/lib/profile", () => ({ getCurrentDbUser: vi.fn(async () => ({ id: "u1" })) }));
@@ -38,6 +41,19 @@ describe("PATCH /api/articles/[slug]", () => {
       { type: "p", text: "New paragraph." },
       { type: "img", alt: "a chart", src: "https://example.com/c.png", caption: "Chart" },
     ]);
+  });
+
+  it("saves a changed topic and ignores an unchanged one", async () => {
+    await patch({ topicSlug: "rust" });
+    expect(update.mock.calls[0][0].data.topicId).toBe("t-rust");
+    await patch({ topicSlug: "ai" });
+    expect(update.mock.calls[1][0].data).not.toHaveProperty("topicId");
+  });
+
+  it("refuses a topic that does not exist", async () => {
+    const res = await patch({ topicSlug: "nonsense" });
+    expect(res.status).toBe(400);
+    expect(update).not.toHaveBeenCalled();
   });
 
   it("leaves the text alone when none is sent", async () => {

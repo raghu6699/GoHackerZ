@@ -33,7 +33,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Only JPEG, PNG or WebP images are allowed." }, { status: 400 });
     }
     if (file.size > MAX_BYTES) {
-      return NextResponse.json({ error: "Image must be smaller than 10MB." }, { status: 400 });
+      return NextResponse.json({ error: "Image must be smaller than 4MB." }, { status: 400 });
     }
 
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
