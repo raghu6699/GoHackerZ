@@ -7,6 +7,8 @@ import {
   type HackathonData,
 } from "./hackathons";
 import { sendEmail, hostProposalApprovedEmail } from "./mailer";
+import { hostKeyFor } from "./host-key";
+import { getCuratedEvent } from "./curated-events";
 import { persistHackathonStatus, ensureTablesExist } from "./participant-store";
 
 export interface HostHackathonProposal {
@@ -410,16 +412,38 @@ export function parseAgendaToSchedule(proposal: {
   return FLAGSHIP_HACKATHON.schedule;
 }
 
-export function buildHackathonFromProposal(proposal: HostHackathonProposal): HackathonData {
-  let baseSlug = proposal.hackathonTitle
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-  if (!baseSlug) baseSlug = `hackathon-${Date.now()}`;
-  if (baseSlug === "shipathon-2026") baseSlug = `partner-${baseSlug}`;
+/** The one address a proposal's event lives at. */
+export function proposalSlug(proposal: Pick<HostHackathonProposal, "id" | "hackathonTitle">): string {
+  const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  const slug = slugify(proposal.hackathonTitle) || `hackathon-${slugify(proposal.id)}`;
+  return slug === "shipathon-2026" ? `partner-${slug}` : slug;
+}
 
-  const slug = baseSlug;
+/** Event lookups treat "gh-foo" and "foo" as the same event, so ownership must too. */
+const eventKey = (slug: string) => slug.replace(/^gh-/, "");
+
+/**
+ * The approved proposal behind an event, if any. Being returned here makes the
+ * proposal's contact the event's organizer, so anyone's unapproved proposal and
+ * similar titles must never match. If two share a title, the first one keeps it.
+ */
+export function findApprovedProposal(
+  proposals: HostHackathonProposal[],
+  slug: string
+): HostHackathonProposal | null {
+  const matches = proposals.filter(
+    (p) =>
+      p.status === "APPROVED" &&
+      (eventKey(proposalSlug(p)) === eventKey(slug) ||
+        p.id === slug ||
+        p.refNumber.toUpperCase() === slug.toUpperCase())
+  );
+  matches.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+  return matches[0] ?? null;
+}
+
+export function buildHackathonFromProposal(proposal: HostHackathonProposal): HackathonData {
+  const slug = proposalSlug(proposal);
   const hackathonId = `gh-${slug}`;
 
   const tracks = parseProposalTracks(proposal);
@@ -451,7 +475,7 @@ export function buildHackathonFromProposal(proposal: HostHackathonProposal): Hac
   const submissionDeadline = new Date(new Date(endDate).getTime() - deadlineBufferMinutes * 60 * 1000).toISOString();
 
   const hostEmail = proposal.contactEmail.trim().toLowerCase();
-  const hostKey = `GH-HOST-${proposal.refNumber.replace(/[^a-zA-Z0-9]/g, "").slice(-4).toUpperCase() || "ADMIN"}`;
+  const hostKey = hostKeyFor(proposal.id);
 
   return {
     id: hackathonId,
@@ -491,6 +515,19 @@ export async function createHackathonFromProposal(proposalIdOrRef: string): Prom
   hackathon: HackathonData;
   proposal: HostHackathonProposal;
 }> {
+  // Approving a second event at the same address would overwrite the first one.
+  const all = await getAllHostProposals();
+  const candidate = all.find(
+    (p) => p.id === proposalIdOrRef || p.refNumber.toUpperCase() === proposalIdOrRef.toUpperCase()
+  );
+  if (candidate) {
+    const slug = proposalSlug(candidate);
+    const owner = findApprovedProposal(all, slug);
+    if ((owner && owner.id !== candidate.id) || getCuratedEvent(eventKey(slug))) {
+      throw new Error(`Another event already uses the title "${candidate.hackathonTitle}". Ask the organizer for a different title.`);
+    }
+  }
+
   const proposal = await updateHostProposalStatus(proposalIdOrRef, "APPROVED");
   if (!proposal) {
     throw new Error("Host proposal not found.");

@@ -2007,6 +2007,7 @@ export async function getHackathonTitle(hackathonIdOrSlug?: string): Promise<str
       if (raw.trim()) {
         const list = JSON.parse(raw);
         const match = list.find((p: any) => {
+          if (p.status !== "APPROVED") return false;
           const pSlug = (p.hackathonTitle || "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-");
           return pSlug === cleanSlug || p.id === hackathonIdOrSlug || p.refNumber === hackathonIdOrSlug;
         });

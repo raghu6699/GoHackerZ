@@ -5,7 +5,23 @@ import { generateSatoriOGCard } from "../route";
 export const runtime = "nodejs";
 
 /**
- * GET /api/og/cover?slug=<slug> OR ?url=<url>
+ * Writers control the cover address, so the server only ever fetches images from
+ * our own public storage. Anything else gets the generated card.
+ */
+function ownStorageUrl(raw: string): string | null {
+  const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (!base) return null;
+  try {
+    const url = new URL(raw);
+    const ours = url.origin === new URL(base).origin && url.pathname.startsWith("/storage/v1/object/public/");
+    return ours ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * GET /api/og/cover?slug=<slug>
  * Dynamic OG image transformation service:
  * - Crops & resizes cover images to exact 1200x630 (1.91:1 aspect ratio)
  * - Recompresses heavy images (>2MB) to lightweight progressive JPEGs (~120KB - 250KB)
@@ -22,9 +38,6 @@ export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
     const slug = searchParams.get("slug");
-    const rawUrl = searchParams.get("url");
-
-    imageUrl = rawUrl;
 
     if (slug) {
       const article = await getArticle(slug);
@@ -34,7 +47,7 @@ export async function GET(req: Request) {
         topic = article.topicSlug;
         readingTime = String(article.readingTime);
         if (article.coverImage) {
-          imageUrl = article.coverImage;
+          imageUrl = ownStorageUrl(article.coverImage);
         }
       }
     }
@@ -42,6 +55,8 @@ export async function GET(req: Request) {
     if (imageUrl) {
       try {
         const res = await fetch(imageUrl, {
+          redirect: "error",
+          signal: AbortSignal.timeout(8_000),
           headers: {
             "User-Agent": "RepoRally-OGFetcher/1.0",
           },

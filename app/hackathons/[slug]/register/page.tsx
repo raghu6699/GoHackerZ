@@ -204,7 +204,7 @@ export default async function HackathonRegisterPage({
         name: user.name,
         avatarUrl: user.avatarUrl,
       }}
-      hackathon={hackathon}
+      hackathon={{ ...hackathon, hostKey: undefined, hostEmail: undefined }}
       slug={slug}
       initialParticipant={existingParticipant}
       source={partner?.key}

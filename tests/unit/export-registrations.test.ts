@@ -39,8 +39,13 @@ describe("participants Excel export", () => {
   });
 
   it("refuses a wrong host key", async () => {
-    state.hackathon.hostKey = "GH-HOST-ABCD";
+    state.hackathon.hostKey = "GH-HOST-0123456789ABCDEF0123456789ABCDEF";
     expect((await call("?key=nope")).status).toBe(403);
+  });
+
+  it("refuses an old four-character host key, even the right one", async () => {
+    state.hackathon.hostKey = "GH-HOST-ABCD";
+    expect((await call("?key=GH-HOST-ABCD")).status).toBe(403);
   });
 
   it("gives an admin a real .xlsx with every registrant, sorted by name, with source and a blank check-in column", async () => {
@@ -79,9 +84,9 @@ describe("participants Excel export", () => {
   });
 
   it("works with the organizer's host key and exports an empty event as just the header", async () => {
-    state.hackathon.hostKey = "GH-HOST-ABCD";
+    state.hackathon.hostKey = "GH-HOST-0123456789ABCDEF0123456789ABCDEF";
     state.participants = [];
-    const res = await call("?key=GH-HOST-ABCD");
+    const res = await call("?key=GH-HOST-0123456789ABCDEF0123456789ABCDEF");
     expect(res.status).toBe(200);
     const wb = new ExcelJS.Workbook();
     await wb.xlsx.load(Buffer.from(await res.arrayBuffer()) as any);

@@ -37,6 +37,8 @@ export function isUserAdmin(user?: {
 
 export const isSuperAdmin = isUserAdmin;
 
+const MIN_HOST_KEY_LENGTH = 32;
+
 export function canUserManageHackathon(
   user?: {
     email?: string | null;
@@ -51,7 +53,9 @@ export function canUserManageHackathon(
   providedKey?: string | null
 ): boolean {
   if (isUserAdmin(user)) return true;
-  if (providedKey && hackathon?.hostKey && providedKey.trim() === hackathon.hostKey.trim()) {
+  // Keys issued before lib/host-key.ts had only four characters and are no longer accepted.
+  const hostKey = hackathon?.hostKey?.trim();
+  if (hostKey && hostKey.length >= MIN_HOST_KEY_LENGTH && providedKey?.trim() === hostKey) {
     return true;
   }
   if (!user?.email || !hackathon?.hostEmail) return false;

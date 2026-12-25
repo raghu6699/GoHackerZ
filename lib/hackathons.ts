@@ -516,23 +516,8 @@ async function loadHackathonBySlug(slug: string): Promise<HackathonData | null> 
   // 2. Check for matching Host Proposal first to get hostEmail, custom schedule & custom tracks
   let matchedProposal: any = null;
   try {
-    const { getAllHostProposals } = await import("./host-proposals");
-    const proposals = await getAllHostProposals();
-    matchedProposal = proposals.find((p) => {
-      const propSlug = p.hackathonTitle
-        .toLowerCase()
-        .trim()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "");
-      return (
-        propSlug === slug ||
-        propSlug === cleanSlug ||
-        p.id === slug ||
-        p.refNumber.toUpperCase() === slug.toUpperCase() ||
-        (propSlug && slug.includes(propSlug)) ||
-        (propSlug && cleanSlug.includes(propSlug))
-      );
-    });
+    const { getAllHostProposals, findApprovedProposal } = await import("./host-proposals");
+    matchedProposal = findApprovedProposal(await getAllHostProposals(), slug);
   } catch (propErr) {
     console.warn("[getHackathonBySlug] Proposal lookup notice:", propErr);
   }
@@ -554,7 +539,7 @@ async function loadHackathonBySlug(slug: string): Promise<HackathonData | null> 
         schedule: parseAgendaToSchedule(matchedProposal),
         tracks: parseProposalTracks(matchedProposal),
         hostEmail: matchedProposal.contactEmail.trim().toLowerCase(),
-        hostKey: customMatch?.hostKey || baseH.hostKey,
+        hostKey: baseH.hostKey,
       };
     } catch (e) {
       console.warn("[getHackathonBySlug] buildHackathonFromProposal notice:", e);
@@ -616,8 +601,7 @@ async function loadHackathonBySlug(slug: string): Promise<HackathonData | null> 
             tagline: dbH.tagline,
             description: dbH.description,
             status: dbH.status as any,
-            hostEmail: customMatch?.hostEmail,
-            hostKey: customMatch?.hostKey,
+            // Organizer access comes only from an approved proposal (above).
             startDate: dbH.startDate ? dbH.startDate.toISOString() : new Date().toISOString(),
             endDate: dbH.endDate ? dbH.endDate.toISOString() : new Date().toISOString(),
             submissionDeadline: dbH.submissionDeadline ? dbH.submissionDeadline.toISOString() : new Date().toISOString(),
@@ -640,6 +624,8 @@ async function loadHackathonBySlug(slug: string): Promise<HackathonData | null> 
   if (customMatch) {
     return {
       ...customMatch,
+      hostEmail: undefined,
+      hostKey: undefined,
       status: (getPersistedHackathonStatus(customMatch.slug) as any) || customMatch.status,
     };
   }
@@ -705,14 +691,11 @@ export async function getAllHackathons(): Promise<HackathonData[]> {
 
   // 4. Include host proposals
   try {
-    const { getAllHostProposals } = await import("./host-proposals");
+    const { getAllHostProposals, proposalSlug } = await import("./host-proposals");
     const proposals = await getAllHostProposals();
     for (const p of proposals) {
-      const propSlug = p.hackathonTitle
-        .toLowerCase()
-        .trim()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "");
+      if (p.status !== "APPROVED") continue;
+      const propSlug = proposalSlug(p);
       if (!map.has(propSlug)) {
         const full = await getHackathonBySlug(propSlug);
         if (full) map.set(full.slug, full);
