@@ -142,7 +142,7 @@ export const BOLO_AND_BUILD: HackathonData = {
     },
     {
       q: "Who are the judges?",
-      a: "A panel of judges from global companies, mostly joining remotely. Names and the exact judging format will be announced on this page.",
+      a: "A panel of judges from global companies, most of whom joined remotely.",
     },
     {
       q: "Is it free?",
