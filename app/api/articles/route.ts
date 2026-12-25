@@ -155,6 +155,7 @@ export async function POST(req: Request) {
             : autoPublish
               ? new Date()
               : null,
+        updatedAt: new Date(),
         authorId: dbAuthor.id,
         topicId: topic.id,
       },

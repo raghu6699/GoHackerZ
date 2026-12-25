@@ -51,7 +51,7 @@ export async function POST(
       prisma.articleModeration.update({ where: { articleId: article.id }, data: { restoredAt: new Date() } }),
       prisma.article.update({
         where: { id: article.id },
-        data: { status: "PUBLISHED", publishedAt: article.publishedAt ?? new Date(), rejectionFeedback: null },
+        data: { status: "PUBLISHED", publishedAt: article.publishedAt ?? new Date(), rejectionFeedback: null, updatedAt: new Date() },
       }),
     ]);
     revalidateArticlePaths(slug);
@@ -80,7 +80,7 @@ export async function POST(
     const targetPublishedAt = article.scheduledAt ?? new Date();
     await prisma.article.update({
       where: { id: article.id },
-      data: { status: "PUBLISHED", publishedAt: targetPublishedAt, rejectionFeedback: null },
+      data: { status: "PUBLISHED", publishedAt: targetPublishedAt, rejectionFeedback: null, updatedAt: new Date() },
     });
 
     if (article.author?.email) {
@@ -104,7 +104,7 @@ export async function POST(
     await prisma.$transaction([
       prisma.article.update({
         where: { id: article.id },
-        data: { status: "REJECTED", rejectionFeedback: feedback },
+        data: { status: "REJECTED", rejectionFeedback: feedback, updatedAt: new Date() },
       }),
       prisma.reviewComment.create({
         data: {

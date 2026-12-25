@@ -1,6 +1,7 @@
 import { NextResponse, after } from "next/server";
 import { getCurrentDbUser } from "@/lib/profile";
 import { prisma } from "@/lib/prisma";
+import { isLive } from "@/lib/live";
 import { EVENT_TYPES, recordArticleEvent, trackingContext } from "@/lib/analytics";
 
 function safeAfter(fn: () => Promise<void>) {
@@ -104,9 +105,9 @@ export async function POST(
 
   const article = await prisma.article.findUnique({
     where: { slug },
-    select: { id: true },
+    select: { id: true, status: true, publishedAt: true },
   });
-  if (!article) {
+  if (!article || !isLive(article)) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 

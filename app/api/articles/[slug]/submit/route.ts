@@ -57,6 +57,7 @@ export async function POST(
       status: autoPublish ? "PUBLISHED" : "SUBMITTED",
       publishedAt: targetPublishedAt,
       rejectionFeedback: null,
+      updatedAt: new Date(),
     },
   });
 

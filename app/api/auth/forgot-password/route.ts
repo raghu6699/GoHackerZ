@@ -24,10 +24,8 @@ export async function POST(req: Request) {
 
       if (error) {
         if (error.message.toLowerCase().includes("not found")) {
-          return NextResponse.json(
-            { error: "No account found with this email address. Please check for typos or create a new account." },
-            { status: 404 }
-          );
+          // Answer exactly as for a real account, so nobody can test who has one.
+          return NextResponse.json({ ok: true });
         }
         return NextResponse.json({ error: error.message }, { status: 400 });
       }

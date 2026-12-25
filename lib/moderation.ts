@@ -81,7 +81,7 @@ export async function moderateArticle(articleId: string): Promise<Outcome> {
   // Only if it has not been edited or decided on while we were reading it.
   const { count } = await prisma.article.updateMany({
     where: { id: articleId, status: article.status, content: { equals: article.content as object }, title: article.title },
-    data: { status: "REJECTED", rejectionFeedback: feedback },
+    data: { status: "REJECTED", rejectionFeedback: feedback, updatedAt: new Date() },
   });
   if (count) {
     await prisma.articleModeration.update({ where: { articleId }, data: { removedAt: new Date() } });

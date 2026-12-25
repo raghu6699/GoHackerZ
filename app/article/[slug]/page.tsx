@@ -1,3 +1,4 @@
+import { isLive } from "@/lib/live";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -57,7 +58,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const article = await getArticle(slug);
   if (!article) return { title: "Not found — RepoRally" };
-  if (article.status !== "PUBLISHED") {
+  if (!isLive(article)) {
     return { title: "Unpublished — RepoRally", robots: { index: false, follow: false } };
   }
 
@@ -116,14 +117,16 @@ export default async function ArticlePage({
   const currentUser = await getCurrentDbUser();
   const author = (await getAuthor(article.authorUsername))!;
   const topic = (await getTopic(article.topicSlug))!;
+  // Only the author can save edits; editors and admins can also delete.
+  const isAuthor = Boolean(currentUser && currentUser.username === author.username);
   const isOwner = Boolean(
     currentUser &&
-      (currentUser.username === author.username ||
+      (isAuthor ||
         currentUser.role === "ADMIN" ||
         currentUser.role === "EDITOR")
   );
   // Drafts and posts awaiting review are only for their author and the editors.
-  const isPublished = article.status === "PUBLISHED";
+  const isPublished = isLive(article);
   if (!isPublished && !isOwner) notFound();
 
   const related = (await getArticlesByTopic(topic.slug))
@@ -251,9 +254,11 @@ export default async function ArticlePage({
             <div className="flex items-center gap-3 flex-wrap">
               {isOwner && (
                 <div className="flex items-center gap-2">
-                  <Link href={`/write?edit=${article.slug}`} className="btn btn-sm">
-                    Edit Blog ✎
-                  </Link>
+                  {isAuthor && (
+                    <Link href={`/write?edit=${article.slug}`} className="btn btn-sm">
+                      Edit Blog ✎
+                    </Link>
+                  )}
                   <DeleteArticleButton slug={article.slug} title={article.title} />
                 </div>
               )}

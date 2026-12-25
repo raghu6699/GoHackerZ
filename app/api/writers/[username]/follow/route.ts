@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 async function findWriter(username: string) {
   return prisma.user.findFirst({
     where: {
-      OR: [{ username }, { email: { startsWith: username + "@" } }],
+      username,
     },
     include: { _count: { select: { followers: true } } },
   });

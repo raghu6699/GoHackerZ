@@ -91,21 +91,22 @@ function mapArticle(a: any): Article {
 
 const INCLUDE = { author: true, topic: true } as const;
 
-/** Published AND visible articles */
-const liveWhere = {
+/** Published articles whose scheduled time has arrived. A function, so "now" is never stale. */
+const liveWhere = () => ({
   status: "PUBLISHED" as const,
-};
+  AND: [{ OR: [{ publishedAt: null }, { publishedAt: { lte: new Date() } }] }],
+});
 
 export async function getFeatured(): Promise<Article | undefined> {
   if (!isDbAvailable()) return undefined;
   try {
     const newest = await prisma.article.findFirst({
-      where: liveWhere,
+      where: liveWhere(),
       include: INCLUDE,
       orderBy: { publishedAt: "desc" },
     });
     const pinned = await prisma.article.findFirst({
-      where: { ...liveWhere, featured: true },
+      where: { ...liveWhere(), featured: true },
       include: INCLUDE,
       orderBy: { publishedAt: "desc" },
     });
@@ -127,7 +128,7 @@ export async function getLatest(limit?: number, skip = 0): Promise<Article[]> {
   if (!isDbAvailable()) return [];
   try {
     const rows = await prisma.article.findMany({
-      where: liveWhere,
+      where: liveWhere(),
       include: INCLUDE,
       orderBy: { publishedAt: "desc" },
       ...(typeof limit === "number" ? { take: limit } : {}),
@@ -142,7 +143,7 @@ export async function getLatest(limit?: number, skip = 0): Promise<Article[]> {
 export async function countLatest(): Promise<number> {
   if (!isDbAvailable()) return 0;
   try {
-    return await prisma.article.count({ where: liveWhere });
+    return await prisma.article.count({ where: liveWhere() });
   } catch {
     return 0;
   }
@@ -155,6 +156,7 @@ export async function getTrending(limit = 4): Promise<Article[]> {
       SELECT "id"
       FROM "Article"
       WHERE "status" = 'PUBLISHED'
+        AND ("publishedAt" IS NULL OR "publishedAt" <= now())
       ORDER BY (
         ("reactionCount" * 3.0 + "commentCount" * 2.0 + "viewCount" * 0.2 + 1.0) /
         POWER((EXTRACT(EPOCH FROM (now() - COALESCE("publishedAt", "createdAt"))) / 3600.0) + 2.0, 1.5)
@@ -195,7 +197,7 @@ export async function getArticlesByTopic(slug: string): Promise<Article[]> {
   try {
     const rows = await prisma.article.findMany({
       where: {
-        ...liveWhere,
+        ...liveWhere(),
         topic: { slug: { equals: normalizedSlug, mode: "insensitive" } },
       },
       include: INCLUDE,
@@ -212,8 +214,8 @@ export async function getArticlesByAuthor(username: string): Promise<Article[]> 
   try {
     const rows = await prisma.article.findMany({
       where: {
-        ...liveWhere,
-        author: { OR: [{ username }, { email: { startsWith: username + "@" } }] },
+        ...liveWhere(),
+        author: { username },
       },
       include: INCLUDE,
       orderBy: { publishedAt: "desc" },
@@ -251,12 +253,7 @@ export async function getAuthor(username: string): Promise<Author | undefined> {
   if (!isDbAvailable()) return undefined;
   try {
     const u = await prisma.user.findFirst({
-      where: {
-        OR: [
-          { username },
-          { email: { startsWith: username + "@" } },
-        ],
-      },
+      where: { username },
       include: { _count: { select: { articles: true, followers: true } } },
     });
     return u ? mapAuthor(u) : undefined;
@@ -430,7 +427,7 @@ export async function getFollowingFeed(userId: string): Promise<Article[]> {
     });
     if (!follows.length) return [];
     const rows = await prisma.article.findMany({
-      where: { ...liveWhere, authorId: { in: follows.map((f: { followingId: string }) => f.followingId) } },
+      where: { ...liveWhere(), authorId: { in: follows.map((f: { followingId: string }) => f.followingId) } },
       include: INCLUDE,
       orderBy: { publishedAt: "desc" },
       take: 50,
@@ -566,7 +563,7 @@ export async function countTopicArticles(slug: string): Promise<number> {
   try {
     return await prisma.article.count({
       where: {
-        ...liveWhere,
+        ...liveWhere(),
         topic: { slug: { equals: normalizedSlug, mode: "insensitive" } },
       },
     });

@@ -96,7 +96,8 @@ model Article {
   moderation     ArticleModeration?
 
   createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  /// Set by hand when the post is edited or changes status. Not @updatedAt: views and likes must not move it.
+  updatedAt DateTime @default(now())
 
   @@index([status, publishedAt(sort: Desc)])
   @@index([topicId])

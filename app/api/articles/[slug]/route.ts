@@ -26,6 +26,8 @@ export async function PATCH(
     select: {
       id: true,
       authorId: true,
+      status: true,
+      publishedAt: true,
       topic: { select: { slug: true } },
       author: { select: { username: true } },
     },
@@ -76,14 +78,18 @@ export async function PATCH(
       return NextResponse.json({ error: "Invalid schedule date." }, { status: 400 });
     }
     data.scheduledAt = sched;
-    if (sched) {
-      data.publishedAt = sched <= new Date() ? new Date() : sched;
-    } else {
-      data.publishedAt = new Date();
+    // Saving must not move a live post to the top of the feed. The date changes only
+    // when a published post is scheduled for later, or a scheduled one goes out now.
+    // Unpublished posts get their date when they are submitted or approved.
+    if (existing.status === "PUBLISHED") {
+      const now = new Date();
+      if (sched && sched > now) data.publishedAt = sched;
+      else if (existing.publishedAt && existing.publishedAt > now) data.publishedAt = now;
     }
   }
   if (typeof body.readingTime === "number") data.readingTime = body.readingTime;
 
+  data.updatedAt = new Date(); // only real edits move the "Updated" date
   await prisma.article.update({ where: { id: existing.id }, data });
   moderateLater(existing.id); // an edit can turn an approved post into spam
   revalidateArticlePaths(slug, existing.topic?.slug, existing.author?.username);

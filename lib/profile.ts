@@ -33,18 +33,19 @@ export async function getCurrentDbUser() {
     // Already linked by authId?
     let byAuthId = await prisma.user.findUnique({ where: { authId: user.id } });
     if (byAuthId) {
-      // Auto-sync real name, email & avatarUrl from Supabase Auth / Gmail
+      // Keep the email in step with sign-in. A saved name is the person's own choice
+      // (they can edit it on their profile), so only fill it in when there is none.
       if (
         byAuthId.name === "Test User" ||
         byAuthId.email === "testuser@reporally.com" ||
-        (metaName && byAuthId.name !== metaName) ||
+        !byAuthId.name ||
         (user.email && byAuthId.email !== user.email)
       ) {
         byAuthId = await prisma.user.update({
           where: { id: byAuthId.id },
           data: {
             email: user.email,
-            name,
+            ...(!byAuthId.name || byAuthId.name === "Test User" ? { name } : {}),
             avatarUrl: byAuthId.avatarUrl ?? avatarUrl,
           },
         });
