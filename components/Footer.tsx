@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase-browser";
 import { Logo } from "./Logo";
+import { SOCIAL_PROFILES } from "@/lib/site";
 import type { User } from "@supabase/supabase-js";
 
 export function Footer() {
@@ -74,6 +75,20 @@ export function Footer() {
               <p className="text-[#D4CEF5] text-[13px] sm:text-[15px] leading-relaxed max-w-[260px]">
                 Engineering blogs and teardowns from the builders who ship.
               </p>
+              <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[12px] sm:text-[13px]">
+                <span className="text-lime font-bold tracking-wider uppercase text-[11px] sm:text-[12px]">Follow</span>
+                {SOCIAL_PROFILES.map((p) => (
+                  <a
+                    key={p.label}
+                    href={p.href}
+                    target="_blank"
+                    rel="me noopener noreferrer"
+                    className="text-[#E5E0FF] hover:text-white hover:underline transition-colors"
+                  >
+                    {p.label}
+                  </a>
+                ))}
+              </div>
             </div>
             {cols.map((c) => (
               <div key={c.heading} className="flex flex-col">

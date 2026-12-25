@@ -6,6 +6,8 @@ Sticker shadows, chunky borders, lime highlighter, rounded everything — the
 aesthetic engineers and Gen-Z fell in love with, now clickable across six page
 types.
 
+**Bolo and Build** is RepoRally's voice-only hackathon: speak your prompts to a coding agent, ship a working app in one day, and publish your build log.
+
 ## Stack
 
 - **Next.js 14** (App Router, TypeScript)

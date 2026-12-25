@@ -4,7 +4,7 @@ export type Faq = { q: string; a: string };
 export const SITE_FAQS: Faq[] = [
   {
     q: "What is RepoRally?",
-    a: "RepoRally is a free publishing platform and hackathon home for software builders. Developers publish engineering blogs, build logs and post-mortems, and join community hackathons with verifiable certificates.",
+    a: "RepoRally is a free publishing platform and hackathon home for software builders. Developers publish engineering blogs and articles, contribute to open source, and join community hackathons with verifiable certificates.",
   },
   {
     q: "Is RepoRally free to use?",
@@ -16,7 +16,7 @@ export const SITE_FAQS: Faq[] = [
   },
   {
     q: "What kind of writing does RepoRally publish?",
-    a: "Honest engineering writing: architecture trade-offs, incident post-mortems, performance tuning, AI systems, and build logs that show how something was actually made. No listicles.",
+    a: "Honest engineering writing: architecture trade-offs, incident write-ups, performance tuning, AI systems, and blogs that show how something was actually made. No listicles.",
   },
   {
     q: "What is Bolo & Build?",
@@ -28,7 +28,7 @@ export const SITE_FAQS: Faq[] = [
   },
   {
     q: "Who runs RepoRally?",
-    a: "RepoRally is built and run by Lora Tech Solutions in Hyderabad, India. Contact hi@loratechsolutions.com for pitches, partnerships and corrections.",
+    a: "RepoRally is built and run by Lora Tech Solutions, and it serves software builders worldwide. Contact hi@loratechsolutions.com for pitches, partnerships and corrections.",
   },
 ];
 

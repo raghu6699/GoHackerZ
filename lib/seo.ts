@@ -5,7 +5,7 @@ import { BOLO_SLUG } from "@/lib/curated-events";
 export const SITE_NAME = "RepoRally";
 export const SITE_TAGLINE = "The publishing platform and hackathon home for builders and techies";
 export const SITE_DESCRIPTION =
-  "RepoRally is where developers publish honest engineering blogs, build logs and post-mortems, and join community hackathons like Bolo & Build, a one-day voice-only hackathon in Kurnool and online.";
+  "RepoRally is where developers publish honest engineering blogs and articles, contribute to open source, and join community hackathons like Bolo & Build, a one-day voice-only hackathon in Kurnool and online.";
 
 /** Serialise JSON-LD safely for an inline script tag. */
 export function ldJson(data: unknown): string {

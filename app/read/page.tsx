@@ -24,7 +24,7 @@ export default async function ReadPage() {
         <div className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-purple">Read</div>
         <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-6xl">Fresh blogs from the engineering frontier.</h1>
         <p className="mt-4 max-w-2xl text-lg text-muted">
-          Postmortems, architecture decisions, database trade-offs, systems thinking, and AI work from people who ship in production.
+          Incident write-ups, architecture decisions, database trade-offs, systems thinking, and AI work from people who ship in production.
         </p>
       </header>
 

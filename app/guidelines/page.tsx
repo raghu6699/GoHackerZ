@@ -59,7 +59,7 @@ export default function GuidelinesPage() {
           <div className="mt-4 space-y-3">
             {[
               {
-                title: "Production Incident Reviews & Postmortems",
+                title: "Production Incident Reviews",
                 desc: "Honest write-ups detailing root causes, latency spikes, database locks, memory leaks, and how they were fixed.",
               },
               {

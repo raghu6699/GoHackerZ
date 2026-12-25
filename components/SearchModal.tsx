@@ -43,7 +43,6 @@ export function SearchModal({
 
   const quickTopics = [
     { name: "Architecture", slug: "architecture", emoji: "🏗️" },
-    { name: "Postmortems", slug: "postmortems", emoji: "🔥" },
     { name: "Databases", slug: "databases", emoji: "🗄️" },
     { name: "AI Systems", slug: "ai-engineering", emoji: "⚡" },
   ];
@@ -57,7 +56,7 @@ export function SearchModal({
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search blogs, topics, postmortems... (press Enter)"
+            placeholder="Search blogs, articles, topics... (press Enter)"
             className="flex-1 bg-transparent text-ink text-[16px] font-medium outline-none placeholder:text-subtle"
           />
           <button

@@ -27,7 +27,7 @@ export function HeroBanner({ userCount }: HeroBannerProps) {
             Where builders <span className="text-[#5850EC] dark:text-[#997BFF]">actually</span> write.
           </h1>
           <p className="text-[14px] leading-relaxed text-muted font-medium mb-4">
-            Honest engineering blogs & post-mortems.{" "}
+            Honest engineering blogs & articles.{" "}
             <span className="bg-[#C6FF3D] text-[#1A1440] font-bold px-1.5 py-0.5 rounded border border-ink/20">
               No sludge, no listicles
             </span>
@@ -68,7 +68,7 @@ export function HeroBanner({ userCount }: HeroBannerProps) {
               Where builders <span className="text-[#5850EC] dark:text-[#997BFF]">actually</span> write.
             </h1>
             <p className="text-[20px] sm:text-[22px] leading-relaxed max-w-[540px] font-medium text-muted mb-8">
-              Honest engineering blogs, teardowns and post-mortems.{" "}
+              Honest engineering blogs, articles and teardowns.{" "}
               <span className="bg-[#C6FF3D] text-[#1A1440] font-bold px-1.5 py-0.5 rounded border border-ink/20">
                 No sludge, no listicles
               </span>{" "}
