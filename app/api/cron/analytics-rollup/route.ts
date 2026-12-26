@@ -48,6 +48,21 @@ export async function GET(req: Request) {
         "bookmarks" = "ArticleDailyStat"."bookmarks" + EXCLUDED."bookmarks",
         "comments"  = "ArticleDailyStat"."comments"  + EXCLUDED."comments"
     `;
+    // Where the views came from, kept before the raw events are deleted.
+    await tx.$executeRaw`
+      INSERT INTO "ArticleSourceStat" ("id", "articleId", "date", "source", "views")
+      SELECT
+        gen_random_uuid()::text,
+        "articleId",
+        ("createdAt" AT TIME ZONE 'utc')::date AS "day",
+        COALESCE("referrer", 'direct') AS "source",
+        COUNT(*)
+      FROM "ArticleEvent"
+      WHERE "createdAt" < ${todayStart} AND "type" = 'view'
+      GROUP BY "articleId", ("createdAt" AT TIME ZONE 'utc')::date, COALESCE("referrer", 'direct')
+      ON CONFLICT ("articleId", "date", "source") DO UPDATE SET
+        "views" = "ArticleSourceStat"."views" + EXCLUDED."views"
+    `;
     const deleted = await tx.articleEvent.deleteMany({
       where: { createdAt: { lt: todayStart } },
     });

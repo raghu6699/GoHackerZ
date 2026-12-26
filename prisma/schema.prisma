@@ -93,6 +93,7 @@ model Article {
   reviewComments ReviewComment[] @relation("articleReviews")
   events         ArticleEvent[]
   dailyStats     ArticleDailyStat[]
+  sourceStats     ArticleSourceStat[]
   moderation     ArticleModeration?
 
   createdAt DateTime @default(now())
@@ -213,6 +214,20 @@ model ArticleEvent {
 
   @@index([articleId, createdAt])
   @@index([createdAt])
+}
+
+/// Daily article views by source, kept after the raw events are pruned.
+model ArticleSourceStat {
+  id        String   @id @default(cuid())
+  articleId String
+  date      DateTime @db.Date
+  source    String
+  views     Int      @default(0)
+
+  article Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@unique([articleId, date, source])
+  @@index([date])
 }
 
 // ── Guestbook wall ──────────────────────────────────────────────

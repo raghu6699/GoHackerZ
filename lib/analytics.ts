@@ -28,6 +28,12 @@ export const EVENT_RETENTION_DAYS = 90;
 // ── Referrer bucketing ─────────────────────────────────────────
 
 const REFERRER_BUCKETS: [RegExp, string][] = [
+  // AI assistants first: gemini.google.com must not fall into another bucket.
+  [/(^|\.)chatgpt\.com$|^chat\.openai\.com$/, "chatgpt"],
+  [/(^|\.)perplexity\.ai$/, "perplexity"],
+  [/(^|\.)claude\.ai$/, "claude"],
+  [/^gemini\.google\.com$/, "gemini"],
+  [/^copilot\.microsoft\.com$/, "copilot"],
   [/^(www\.|news\.|images\.)?google\.[a-z.]+$/, "google"],
   [/^(www\.)?bing\./, "bing"],
   [/^duckduckgo\.com$/, "duckduckgo"],
@@ -54,7 +60,10 @@ function selfHost(): string | null {
  * Maps a raw referrer URL to a stable source bucket.
  * Returns "internal" for same-site navigation, null for direct/unknown-empty.
  */
-export function bucketReferrer(raw?: string | null): string | null {
+export function bucketReferrer(
+  raw?: string | null,
+  requestHost?: string | null
+): string | null {
   if (!raw) return null;
   const trimmed = raw.trim();
   if (!trimmed) return null;
@@ -69,13 +78,37 @@ export function bucketReferrer(raw?: string | null): string | null {
   }
 
   if (host === "localhost") return "internal";
-  const self = selfHost();
-  if (self && (host === self || host.endsWith(`.${self}`))) return "internal";
+  const own = [selfHost(), requestHost?.split(":")[0].toLowerCase()];
+  for (const self of own) {
+    if (!self) continue;
+    const bare = self.replace(/^www\./, "");
+    if (host === bare || host.endsWith(`.${bare}`)) return "internal";
+  }
 
   for (const [pattern, bucket] of REFERRER_BUCKETS) {
     if (pattern.test(host)) return bucket;
   }
   return "other";
+}
+
+/**
+ * Source of one article view, as reported by the reader's browser.
+ * The POST's own Referer header is the article page itself, so it says nothing
+ * about where the reader came from: only document.referrer and the landing
+ * URL's utm_source (some AI assistants send that and no referrer) do.
+ */
+export function viewSource(
+  input: { referrer?: unknown; utmSource?: unknown },
+  requestHost?: string | null
+): string | null {
+  const bucket =
+    typeof input.referrer === "string" ? bucketReferrer(input.referrer, requestHost) : null;
+  if (bucket && bucket !== "internal") return bucket;
+  if (typeof input.utmSource === "string") {
+    const tagged = bucketReferrer(input.utmSource, requestHost);
+    if (tagged && tagged !== "internal" && tagged !== "other") return tagged;
+  }
+  return bucket;
 }
 
 // ── Privacy-safe session hashing ───────────────────────────────
@@ -307,21 +340,36 @@ export async function getWriterPerStory(userId: string): Promise<StoryAnalytics[
   }));
 }
 
-/** Where a writer's readers came from across retained raw events. */
-export async function getTopReferrers(
-  userId: string,
-  limit = 8
-): Promise<{ source: string; count: number }[]> {
-  const rows = await prisma.articleEvent.groupBy({
-    by: ["referrer"],
-    where: {
-      type: EVENT_TYPES.VIEW,
-      referrer: { not: null },
-      article: { authorId: userId },
-    },
-    _count: { _all: true },
-    orderBy: { _count: { referrer: "desc" } },
-    take: limit,
-  });
-  return rows.map((r) => ({ source: r.referrer ?? "direct", count: r._count._all }));
+/**
+ * Article views by source over the last `days` days (UTC), busiest first.
+ * Completed days come from ArticleSourceStat, today from the raw events.
+ */
+export async function getSourceTotals(
+  days = 30
+): Promise<{ source: string; views: number }[]> {
+  const todayStart = utcDayStart();
+  const since = new Date(todayStart);
+  since.setUTCDate(since.getUTCDate() - (days - 1));
+
+  const [rolled, live] = await Promise.all([
+    prisma.articleSourceStat.groupBy({
+      by: ["source"],
+      where: { date: { gte: since, lt: todayStart } },
+      _sum: { views: true },
+    }),
+    prisma.articleEvent.groupBy({
+      by: ["referrer"],
+      where: { type: EVENT_TYPES.VIEW, createdAt: { gte: todayStart } },
+      _count: { _all: true },
+    }),
+  ]);
+
+  const totals = new Map<string, number>();
+  const add = (source: string, n: number) => totals.set(source, (totals.get(source) ?? 0) + n);
+  for (const row of rolled) add(row.source, row._sum.views ?? 0);
+  for (const row of live) add(row.referrer ?? "direct", row._count._all);
+
+  return [...totals]
+    .map(([source, views]) => ({ source, views }))
+    .sort((a, b) => b.views - a.views);
 }

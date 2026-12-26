@@ -20,9 +20,11 @@ export function ViewPing({ slug }: { slug: string }) {
     fetch(`/api/articles/${encodeURIComponent(slug)}/view`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      // document.referrer survives cases where the browser strips the Referer
-      // header (referrer-policy); server buckets it to a source name.
-      body: JSON.stringify({ referrer: document.referrer || null }),
+      // Where the reader came from; the server buckets it to a source name.
+      body: JSON.stringify({
+        referrer: document.referrer || null,
+        utmSource: new URLSearchParams(window.location.search).get("utm_source"),
+      }),
     }).catch(() => {
       /* view counting must never disturb reading */
     });

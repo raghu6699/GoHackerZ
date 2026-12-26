@@ -2,9 +2,9 @@ import { NextResponse, after } from "next/server";
 import { prisma } from "@/lib/prisma";
 import {
   EVENT_TYPES,
-  bucketReferrer,
   recordArticleEvent,
   trackingContext,
+  viewSource,
 } from "@/lib/analytics";
 
 /**
@@ -24,11 +24,11 @@ export async function POST(
   });
 
   const ctx = trackingContext(req);
-  let bodyReferrer: string | null = null;
+  let source: string | null = null;
   try {
     if ((req.headers.get("content-type") ?? "").includes("application/json")) {
-      const body = (await req.json()) as { referrer?: unknown };
-      if (typeof body.referrer === "string") bodyReferrer = body.referrer;
+      const body = (await req.json()) as { referrer?: unknown; utmSource?: unknown };
+      source = viewSource(body, req.headers.get("host"));
     }
   } catch {
     /* empty body is fine */
@@ -38,7 +38,7 @@ export async function POST(
     await recordArticleEvent({
       articleId: row.id,
       type: EVENT_TYPES.VIEW,
-      referrer: ctx.referrer ?? bucketReferrer(bodyReferrer),
+      referrer: source,
       sessionHash: ctx.sessionHash,
     });
   });

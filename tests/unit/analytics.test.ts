@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bucketReferrer, sessionHashFor } from "@/lib/analytics";
+import { bucketReferrer, sessionHashFor, viewSource } from "@/lib/analytics";
 
 describe("bucketReferrer", () => {
   it("returns null for empty/missing referrers (direct traffic)", () => {
@@ -61,5 +61,27 @@ describe("sessionHashFor", () => {
     } finally {
       process.env.ANALYTICS_SALT = prev;
     }
+  });
+});
+
+describe("viewSource", () => {
+  const host = "reporally.com";
+
+  it("names AI assistants from the referrer or the landing tag", () => {
+    expect(viewSource({ referrer: "https://chatgpt.com/" }, host)).toBe("chatgpt");
+    expect(viewSource({ referrer: "https://www.perplexity.ai/" }, host)).toBe("perplexity");
+    expect(viewSource({ referrer: "https://gemini.google.com/" }, host)).toBe("gemini");
+    expect(viewSource({ referrer: null, utmSource: "chatgpt.com" }, host)).toBe("chatgpt");
+  });
+
+  it("treats the site's own pages as internal, with or without www", () => {
+    expect(viewSource({ referrer: "https://reporally.com/read" }, host)).toBe("internal");
+    expect(viewSource({ referrer: "https://reporally.com/read" }, "www.reporally.com")).toBe("internal");
+  });
+
+  it("is direct when nothing is known, and ignores unrecognised tags", () => {
+    expect(viewSource({ referrer: null, utmSource: null }, host)).toBeNull();
+    expect(viewSource({ utmSource: "newsletter.example" }, host)).toBeNull();
+    expect(viewSource({ referrer: 5 }, host)).toBeNull();
   });
 });
