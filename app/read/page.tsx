@@ -1,3 +1,4 @@
+import { forList } from "@/lib/content";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getLatest, getAllTopics, preloadCardData } from "@/lib/queries";
@@ -30,7 +31,7 @@ export default async function ReadPage() {
       </header>
 
       <ArticlesExplorer
-        articles={posts}
+        articles={posts.map(forList)}
         authors={Object.fromEntries(cardData.authors)}
         topics={Object.fromEntries(cardData.topics)}
         showTopicFilter={true}

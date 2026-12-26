@@ -1,3 +1,4 @@
+import { forList } from "@/lib/content";
 import type { Metadata } from "next";
 import { ArticlesExplorer } from "@/components/ArticlesExplorer";
 import { getLatest, getAllTopics, preloadCardData } from "@/lib/queries";
@@ -50,7 +51,7 @@ export default async function DeepDivesPage() {
 
       {posts.length > 0 ? (
         <ArticlesExplorer
-          articles={posts}
+          articles={posts.map(forList)}
           authors={Object.fromEntries(cardData.authors)}
           topics={Object.fromEntries(cardData.topics)}
           showTopicFilter={true}

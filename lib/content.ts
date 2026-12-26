@@ -375,3 +375,12 @@ export function excerpt(blocks: Block[] | null | undefined): string {
     .trim()
     .slice(0, 180);
 }
+
+/**
+ * A post as a list needs it: no body, with the opening text standing in for a
+ * missing summary. Lists are client components, so a body passed to them is
+ * copied into the page's HTML.
+ */
+export function forList<T extends { dek: string; content: Block[] }>(a: T): T {
+  return { ...a, dek: a.dek || excerpt(a.content), content: [] };
+}

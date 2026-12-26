@@ -104,7 +104,7 @@ function Print({ s, tilt, className = "", sizes = "(max-width: 640px) 50vw, 25vw
   return (
     <figure className={`${TILTS[tilt % TILTS.length]} rounded-md bg-[#FBFAF6] p-2 pb-1 shadow-[0_18px_40px_rgba(0,0,0,0.45)] ${className}`}>
       <a href={s.src} target="_blank" rel="noopener noreferrer" className="block">
-        <Image src={s.src} alt={s.alt} width={s.w} height={s.h} sizes={sizes} loading="eager" className="h-auto w-full rounded-sm bg-transparent" />
+        <Image src={s.src} alt={s.alt} width={s.w} height={s.h} sizes={sizes} className="h-auto w-full rounded-sm bg-transparent" />
       </a>
       <figcaption className="px-1 py-2 text-center font-mono text-xs font-bold italic text-[#1A1440]">{s.note}</figcaption>
     </figure>

@@ -1,3 +1,4 @@
+import { forList } from "@/lib/content";
 import Link from "next/link";
 import { Avatar } from "@/components/Avatar";
 import { ArticleCard } from "@/components/ArticleCard";
@@ -138,8 +139,8 @@ export default async function HomePage({
     <>
       {/* ── Native Streamlined Mobile View ── */}
       <MobileFeedView
-        articles={allArticles}
-        trending={trending.length ? trending : allArticles.slice(0, 4)}
+        articles={allArticles.map(forList)}
+        trending={(trending.length ? trending : allArticles.slice(0, 4)).map(forList)}
         topics={allTopics}
         authors={cardData.authors}
         topicsMap={cardData.topics}

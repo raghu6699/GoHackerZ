@@ -1,4 +1,5 @@
 import { ArticleCardView } from "./ArticleCardView";
+import { forList } from "@/lib/content";
 import { getAuthor, getTopic } from "@/lib/queries";
 import type { Article, Author, Topic } from "@/lib/data";
 
@@ -28,7 +29,7 @@ export async function ArticleCard({
 
   return (
     <ArticleCardView
-      article={article}
+      article={forList(article)}
       author={author}
       topic={topic}
       variant={variant}

@@ -1,3 +1,4 @@
+import { forList } from "@/lib/content";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -133,7 +134,7 @@ export default async function TopicPage({
       {/* posts */}
       {posts.length > 0 ? (
         <ArticlesExplorer
-          articles={posts}
+          articles={posts.map(forList)}
           authors={Object.fromEntries(cardData.authors)}
           topics={Object.fromEntries(cardData.topics)}
           searchPlaceholder={`Search blogs in ${topic.name}… (by title, tag, or author)`}
