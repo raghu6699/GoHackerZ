@@ -5,7 +5,8 @@ import { SearchResultsView } from "@/components/SearchResultsView";
 import type { Author, Topic } from "@/lib/data";
 
 export const metadata: Metadata = {
-  title: "Search — RepoRally",
+  title: "Search",
+  alternates: { canonical: "/search" },
   description: "Search blogs, technical topics, and engineering writers across RepoRally.",
 };
 

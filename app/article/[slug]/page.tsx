@@ -26,6 +26,7 @@ import {
 import {
   formatDate,
   topicChipClass,
+  writerLine,
 } from "@/lib/data";
 import { getCurrentDbUser } from "@/lib/profile";
 import { DeleteArticleButton } from "@/components/DeleteArticleButton";
@@ -311,7 +312,7 @@ export default async function ArticlePage({
                 {author.name}
               </Link>
               <div className="font-mono text-[12px] text-purple mb-3">
-                {author.role} @ {author.company}
+                {writerLine(author)}
               </div>
               <p className="text-[15px] leading-relaxed text-muted mb-4 max-w-[520px]">
                 {author.bio}
@@ -356,7 +357,7 @@ export default async function ArticlePage({
                   {author.name}
                 </Link>
                 <div className="font-mono text-[11px] text-purple truncate">
-                  {author.role} @ {author.company}
+                  {writerLine(author)}
                 </div>
               </div>
             </div>

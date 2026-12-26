@@ -8,6 +8,7 @@ export const revalidate = 0;
 
 export const metadata: Metadata = {
   title: "Deep Dives",
+  alternates: { canonical: "/deep-dives" },
   description: "Long-form blogs on systems, architecture, distributed work, and engineering craft.",
   openGraph: {
     title: "Deep Dives — Long-Form Blogs on RepoRally",

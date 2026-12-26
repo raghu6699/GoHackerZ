@@ -23,6 +23,8 @@ import { FaqSection } from "@/components/FaqSection";
 import { SITE_FAQS } from "@/lib/seo-faqs";
 import { getActiveCampaign } from "@/lib/sponsors";
 
+export const metadata = { alternates: { canonical: "/" } };
+
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 

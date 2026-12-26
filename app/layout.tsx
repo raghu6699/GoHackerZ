@@ -25,9 +25,6 @@ export const metadata: Metadata = {
     "code teardowns",
     "programming platform",
   ],
-  alternates: {
-    canonical: SITE_URL,
-  },
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },
@@ -42,7 +39,6 @@ export const metadata: Metadata = {
     title: "RepoRally — Software Engineering & Developer Publishing Platform",
     description:
       "Honest engineering blogs, articles and architecture teardowns from the engineers who actually ship.",
-    url: SITE_URL,
     siteName: "RepoRally",
     locale: "en_US",
     images: [

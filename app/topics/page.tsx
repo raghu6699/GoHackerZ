@@ -4,6 +4,7 @@ import { TopicsExplorer } from "@/components/TopicsExplorer";
 
 export const metadata: Metadata = {
   title: "Topics",
+  alternates: { canonical: "/topics" },
   description: "Browse the categories we write about at RepoRally.",
 };
 

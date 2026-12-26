@@ -3,7 +3,8 @@ import Link from "next/link";
 import { Scale, FileText, Code, Trophy, AlertTriangle, CheckCircle2, ArrowLeft } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Terms of Service — RepoRally",
+  title: "Terms of Service",
+  alternates: { canonical: "/terms" },
   description: "Terms and conditions governing the use of RepoRally platform, publication, hackathons, and developer tools.",
 };
 

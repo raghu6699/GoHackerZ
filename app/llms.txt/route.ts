@@ -8,7 +8,7 @@ export const revalidate = 3600;
 /** /llms.txt: a curated, machine-readable map of the site for AI answer engines. */
 export async function GET() {
   const [articles, topics, hackathons] = await Promise.all([
-    getLatest(40).catch(() => []),
+    getLatest(200).catch(() => []),
     getAllTopics().catch(() => []),
     getAllHackathons().catch(() => []),
   ]);
@@ -47,7 +47,7 @@ export async function GET() {
   }
 
   if (articles.length) {
-    lines.push("## Recent articles");
+    lines.push("## Articles");
     for (const a of articles) {
       const dek = (a.dek || "").replace(/\s+/g, " ").trim();
       lines.push(`- [${a.title}](${SITE_URL}/article/${a.slug})${dek ? `: ${dek}` : ""}`);

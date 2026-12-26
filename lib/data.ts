@@ -247,3 +247,8 @@ export function getTopic(slug: string): Topic | undefined {
 export function getAuthor(_username: string): Author | undefined {
   return undefined;
 }
+
+/** "Writer @ Acme", or just "Writer" when no company is set. */
+export function writerLine(a: { role: string; company?: string }): string {
+  return a.company ? `${a.role} @ ${a.company}` : a.role;
+}

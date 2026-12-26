@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Avatar } from "@/components/Avatar";
 import { FollowButton } from "@/components/FollowButton";
-import { formatCount, type Author } from "@/lib/data";
+import { formatCount, type Author, writerLine } from "@/lib/data";
 
 interface WriterProfileHeaderProps {
   author: Author;
@@ -33,7 +33,7 @@ export function WriterProfileHeader({
             {author.name}
           </h1>
           <div className="font-mono text-[13px] text-[#d7d0ff] mb-4">
-            {author.role} @ {author.company}
+            {writerLine(author)}
           </div>
           <p className="text-[17px] leading-relaxed text-[#ece9ff] max-w-[560px] mb-5">
             {author.bio}

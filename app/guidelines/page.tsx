@@ -3,7 +3,8 @@ import Link from "next/link";
 import { BookOpen, CheckCircle2, ShieldCheck, PenTool, Sparkles, Terminal } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Writer Guidelines — RepoRally",
+  title: "Writer Guidelines",
+  alternates: { canonical: "/guidelines" },
   description: "Editorial standards, topic scope, tone guidelines, and submission workflow for writing on RepoRally.",
 };
 

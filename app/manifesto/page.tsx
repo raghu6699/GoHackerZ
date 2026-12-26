@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Manifesto",
+  alternates: { canonical: "/manifesto" },
   description: "The principles behind RepoRally and the engineering writing we believe in.",
 };
 

@@ -3,7 +3,8 @@ import Link from "next/link";
 import { Shield, Eye, Lock, Database, UserCheck, Mail, ArrowLeft } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy — RepoRally",
+  title: "Privacy Policy",
+  alternates: { canonical: "/privacy" },
   description: "Learn how RepoRally collects, uses, and protects your personal information and developer data.",
 };
 

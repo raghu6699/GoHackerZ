@@ -7,7 +7,7 @@ import {
   getArticlesByAuthor,
   preloadCardData,
 } from "@/lib/queries";
-import { formatCount } from "@/lib/data";
+import { formatCount, writerLine } from "@/lib/data";
 import { SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -23,12 +23,16 @@ export async function generateMetadata({
   if (!author) return { title: "Not found — RepoRally" };
 
   const writerUrl = `${SITE_URL}/writer/${author.username}`;
-  const title = `${author.name} (${author.role} @ ${author.company}) — RepoRally`;
-  const description = author.bio;
+  const posts = await getArticlesByAuthor(author.username);
+  const title = `${author.name} (${writerLine(author)}) — RepoRally`;
+  const description =
+    author.bio || `${posts.length} ${posts.length === 1 ? "blog" : "blogs"} by ${author.name} on RepoRally.`;
 
   return {
     title: { absolute: title },
     description,
+    // A profile with nothing published is an empty page to a search engine.
+    ...(posts.length ? {} : { robots: { index: false, follow: true } }),
     metadataBase: new URL(SITE_URL),
     alternates: { canonical: writerUrl },
     openGraph: {
@@ -71,10 +75,7 @@ export default async function WriterPage({
         name: author.name,
         alternateName: author.username,
         jobTitle: author.role,
-        worksFor: {
-          "@type": "Organization",
-          name: author.company,
-        },
+        ...(author.company ? { worksFor: { "@type": "Organization", name: author.company } } : {}),
         description: author.bio,
         url: writerUrl,
         ...(author.avatarUrl ? { image: author.avatarUrl } : {}),

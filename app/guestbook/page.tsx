@@ -2,7 +2,8 @@ import { StickyWall } from "@/components/StickyWall";
 import { SectionHead } from "@/components/SectionHead";
 
 export const metadata = {
-  title: "Guestbook Wall · RepoRally",
+  title: "Guestbook Wall",
+  alternates: { canonical: "/guestbook" },
   description: "Sticky notes visitors leave on the RepoRally wall.",
 };
 
