@@ -12,6 +12,7 @@ import { getCertificatesForHackathon } from "@/lib/participant-store";
 import { BoloBuildPage } from "@/components/events/BoloBuildPage";
 import { BOLO_SLUG } from "@/lib/curated-events";
 import { hackathonJsonLd, ldJson } from "@/lib/seo";
+import { LinkBackBadge } from "@/components/LinkBackBadge";
 import {
   Trophy,
   Calendar,
@@ -75,6 +76,11 @@ export default async function HackathonDetailPage({
       <>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(hackathonJsonLd(hackathon)) }} />
         <BoloBuildPage hackathon={hackathon} isAdmin={isAdmin} submissionsCount={submissionTotal} winners={certificates} />
+        {isAdmin && (
+          <div className="wrap max-w-5xl mx-auto">
+            <LinkBackBadge kind="event" path={`/hackathons/${hackathon.slug}`} title="Badge for organisers and colleges" />
+          </div>
+        )}
       </>
     );
   }
@@ -337,6 +343,10 @@ export default async function HackathonDetailPage({
         </section>
 
         {/* FAQs */}
+        {isAdmin && (
+          <LinkBackBadge kind="event" path={`/hackathons/${hackathon.slug}`} title="Badge for organisers and colleges" />
+        )}
+
         <section className="space-y-6">
           <div className="flex items-center gap-2">
             <HelpCircle className="w-6 h-6 text-purple" />

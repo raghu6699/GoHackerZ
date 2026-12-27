@@ -10,6 +10,8 @@ import {
 } from "@/lib/queries";
 import { formatCount, writerLine } from "@/lib/data";
 import { SITE_URL } from "@/lib/site";
+import { getCurrentDbUser } from "@/lib/profile";
+import { LinkBackBadge } from "@/components/LinkBackBadge";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -63,6 +65,7 @@ export default async function WriterPage({
   const posts = await getArticlesByAuthor(author.username);
   const totalReactions = posts.reduce((s, a) => s + a.reactions, 0);
   const cardData = await preloadCardData(posts);
+  const isSelf = (await getCurrentDbUser())?.username === author.username;
 
   const writerUrl = `${SITE_URL}/writer/${author.username}`;
   const jsonLd = [
@@ -94,6 +97,10 @@ export default async function WriterPage({
       />
       {/* profile header with interactive follow toast */}
       <WriterProfileHeader author={author} totalReactions={totalReactions} />
+
+      {isSelf && posts.length > 0 && (
+        <LinkBackBadge kind="writer" path={`/writer/${author.username}`} title="Link to your profile" />
+      )}
 
       <h2 className="text-[28px] font-bold mb-6">
         Blogs by {author.name.split(" ")[0]}

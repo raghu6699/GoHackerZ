@@ -31,6 +31,7 @@ import {
 import { getCurrentDbUser } from "@/lib/profile";
 import { DeleteArticleButton } from "@/components/DeleteArticleButton";
 import { SITE_URL } from "@/lib/site";
+import { LinkBackBadge } from "@/components/LinkBackBadge";
 
 function formatMetaTitle(rawTitle: string): string {
   const brand = " — RepoRally";
@@ -297,6 +298,10 @@ export default async function ArticlePage({
               </span>
             ))}
           </div>
+
+          {isAuthor && isPublished && (
+            <LinkBackBadge kind="post" path={`/article/${article.slug}`} title="Share this post on your site" />
+          )}
 
           {/* author card */}
           <section className="card p-5 sm:p-7 mt-10 flex flex-col sm:flex-row gap-5 items-start">

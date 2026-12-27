@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="196" height="32" viewBox="0 0 196 32" role="img" aria-label="Hackathon on RepoRally">
+  <rect x="1" y="1" width="194" height="30" rx="8" fill="#1A1440" stroke="#7C5CFF" stroke-width="2"/>
+  <circle cx="16" cy="16" r="5" fill="#C6FF3D"/>
+  <text x="28" y="20.5" font-family="Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#ffffff" textLength="156" lengthAdjust="spacingAndGlyphs">Hackathon on RepoRally</text>
+</svg>
