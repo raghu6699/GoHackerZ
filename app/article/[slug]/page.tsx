@@ -15,7 +15,8 @@ import {
   FloatingToc,
   TableOfContentsCard,
 } from "@/components/TableOfContents";
-import { extractHeadings } from "@/lib/content";
+import { excerpt, extractHeadings } from "@/lib/content";
+import { metaDescription, metaTitle } from "@/lib/meta";
 import {
   getArticle,
   getAuthor,
@@ -33,25 +34,6 @@ import { DeleteArticleButton } from "@/components/DeleteArticleButton";
 import { SITE_URL } from "@/lib/site";
 import { LinkBackBadge } from "@/components/LinkBackBadge";
 
-function formatMetaTitle(rawTitle: string): string {
-  const brand = " — RepoRally";
-  const clean = (rawTitle || "").trim();
-  if (clean.length + brand.length <= 60) {
-    return `${clean}${brand}`;
-  }
-  if (clean.length <= 60) {
-    return clean;
-  }
-  return `${clean.slice(0, 56).replace(/\s+\S*$/, "")}…`;
-}
-
-function formatMetaDescription(rawDek: string): string {
-  const clean = (rawDek || "").trim().replace(/\s+/g, " ");
-  if (!clean) return "Honest engineering blogs and articles on RepoRally.";
-  if (clean.length <= 120) return clean;
-  return `${clean.slice(0, 117).replace(/\s+\S*$/, "")}…`;
-}
-
 export async function generateMetadata({
   params,
 }: {
@@ -66,8 +48,8 @@ export async function generateMetadata({
 
   const ogImageUrl = `${SITE_URL}/api/og/cover?slug=${encodeURIComponent(article.slug)}`;
 
-  const title = formatMetaTitle(article.seoTitle || article.title);
-  const description = formatMetaDescription(article.seoDescription || article.dek);
+  const title = metaTitle(article.seoTitle || article.title);
+  const description = metaDescription(article.seoDescription, article.dek, excerpt(article.content));
   const articleUrl = `${SITE_URL}/article/${article.slug}`;
 
   return {
@@ -147,7 +129,7 @@ export default async function ArticlePage({
       "@context": "https://schema.org",
       "@type": "Article",
       headline: article.seoTitle || article.title,
-      description: article.seoDescription || article.dek,
+      description: article.seoDescription || article.dek || excerpt(article.content),
       url: articleUrl,
       mainEntityOfPage: { "@type": "WebPage", "@id": articleUrl },
       datePublished: new Date(article.publishedAt).toISOString(),
