@@ -3,7 +3,9 @@ import { getLatest, getAllTopics, getAllAuthors } from "@/lib/queries";
 import { SITE_URL } from "@/lib/site";
 import { getAllHackathons } from "@/lib/hackathons";
 
-export const revalidate = 3600;
+// Built on each request: the hourly cached copy went on leaving out newly
+// published posts on the live site.
+export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Degrade gracefully when the DB is unreachable (e.g. Docker image builds
