@@ -2,6 +2,7 @@ import { codeToHtml } from "shiki";
 import { cached } from "@/lib/cache";
 import type { Block } from "@/lib/data";
 import { parseInline } from "@/lib/content";
+import { isOwnSiteLink } from "@/lib/links";
 import { CopyCodeButton } from "./CopyCodeButton";
 
 /** Footnote reference numbering: first appearance order across all blocks. */
@@ -49,8 +50,10 @@ function Inline({
               <a
                 key={i}
                 href={tok.href}
-                target="_blank"
-                rel="nofollow ugc noopener noreferrer"
+                // Writers' outside links pass no search credit; our own pages do.
+                {...(isOwnSiteLink(tok.href)
+                  ? {}
+                  : { target: "_blank", rel: "nofollow ugc noopener noreferrer" })}
                 className="text-purple underline decoration-2 underline-offset-2 hover:text-pink transition-colors"
               >
                 {tok.v}
